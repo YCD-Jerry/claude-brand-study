@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude 影片拆解手册</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE 工作文档：剪辑师的看片记录，冷静、具体、可执行
+   IDEA 一张印样（contact sheet），剪辑师用红色油性笔在上面圈点
+   PICTURE 首屏：Opus 5.5 的「同一条弧线 × 八种材质」印样 + 实测剪辑节奏条
+   COLOUR 纯白纸面，墨黑，油性笔红 #d2362b 只标重点，胶片灰做画框
+   TYPE Noto Serif SC 做标题与结论（声音），Noto Sans SC 做正文（界面）
+   LAYOUT 标题横跨顶部，印样满宽在下；手机上印样两列、节奏条横向可滚 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#16130f,#ece8e1);--mute:light-dark(#5d5850,#a8a196);--red:light-dark(#d2362b,#ff6a5c);--line:light-dark(#d9d5cd,#34312d);--panel:light-dark(#f4f2ee,#1b1a18);--frame:light-dark(#1d1b18,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif SC",Georgia,serif;letter-spacing:-.01em;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.6vw,50px);font-weight:900}
+h2{font-size:clamp(24px,3vw,34px);font-weight:700;margin-bottom:14px}
+h3{font-size:19px;font-weight:700;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:clamp(17px,1.6vw,20px);max-width:62ch;margin-top:14px}
+.mark{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--red) 28%,transparent) 62%)}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;padding:10px max(5vw,16px);border-block:1px solid var(--line);font-size:14px;white-space:nowrap;background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--mute)}
+nav.scroll a:hover{color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.sheet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:var(--frame);padding:14px;border-radius:4px;margin-top:22px}
+.cell{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:2px}
+.cell svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cell span{position:absolute;left:6px;bottom:4px;font-size:12px;color:#fff;text-shadow:0 1px 2px #000}
+.cap{font-size:14px;color:var(--mute);margin-top:8px}
+.rhythm{margin-top:26px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:140px;border-bottom:1px solid var(--ink);padding-top:10px;overflow-x:auto}
+.bars div{flex:1 0 9px;background:var(--ink);position:relative}
+.bars div.hold{background:var(--red);flex-basis:44px}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px}
+.film{border-top:2px solid var(--ink);padding-top:12px}
+.film .k{font-size:14px;color:var(--mute);margin-bottom:6px}
+.film ul{margin:8px 0 0;padding-left:18px}
+.film li{margin-bottom:4px}
+.pr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 40px;padding-block:22px;border-top:1px solid var(--line)}
+.pr .n{font-family:"Noto Serif SC",serif;color:var(--red);font-weight:700;font-size:15px}
+.pr .how{background:var(--panel);padding:14px 16px;border-radius:4px;font-size:15.5px}
+.pr .how b{display:block;margin-bottom:4px}
+.panel{background:var(--panel);border-radius:4px;padding:18px 20px}
+.no li{margin-bottom:6px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.sw div{width:120px;font-size:13px}
+.sw i{display:block;height:56px;border-radius:3px;border:1px solid var(--line);margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.nw{white-space:nowrap}
+.src{font-size:14px;columns:2;column-gap:40px}
+.src li{break-inside:avoid;margin-bottom:6px;overflow-wrap:anywhere}
+.small{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.grid3{grid-template-columns:minmax(0,1fr)}.pr{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sheet{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:6px}.grid2{grid-template-columns:minmax(0,1fr)}.src{columns:1}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}}
+@media(prefers-reduced-motion:no-preference){.cell svg .arc{animation:breathe 6s ease-in-out infinite}}
+@keyframes breathe{50%{opacity:.82}}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap">
+  <h1>Claude 的影片为什么好看，<br>以及哪些能变成你的</h1>
+  <p class="lede">结论：Anthropic 的「人味」不在陶土橙。它来自三件可以被看见的事：<span class="mark">一个想法贯穿所有东西</span>、<span class="mark">一个形状或句式贯穿整支片子</span>、<span class="mark">处处是真人做的决定</span>（真实材料、真人声音、手工图形、极度克制的强调色）。颜色只是结果。直接抄颜色，现在反而会被认成「Claude 同款」——Anthropic 自己的 frontend-design skill 已经把「米色底 + 衬线 + #D97757」列为 AI 生成设计的通病。</p>
+
+  <div class="sheet" id="sheet" aria-label="Opus 5.5 发布片印样示意"></div>
+  <p class="cap">示意：Introducing Claude Opus 5.5（20 秒）。弧形地平线始终停在画面同一高度，每 0.3–1.2 秒换一种材质——星球、琥珀玻璃、面包、粉笔蓝图、手稿里的马、显微细胞、铜版画。文字「There's / more to / discover」一词一镜落在同一处。下面是我逐帧测出的镜头时长。</p>
+
+  <div class="rhythm">
+   <div class="bars" id="bars" aria-label="Opus 5.5 各镜头时长"></div>
+   <div class="axis"><span>0 秒</span><span>先慢：约 1.2 秒一镜</span><span>加速到 0.3 秒</span><span>静止约 4 秒：Opus 5.5 → Claude</span><span>20 秒</span></div>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="章节">
+ <a href="#films">三支短片</a><a href="#principles">八条原理</a><a href="#nocopy">不要抄的</a><a href="#system">你的系统</a><a href="#recipes">代码配方</a><a href="#platforms">平台与安全区</a><a href="#fonts">中文字体</a><a href="#later">以后实拍</a><a href="#makers">谁做的</a><a href="#sources">来源</a>
+</nav>
+
+<section class="band" id="films">
+ <div class="wrap">
+  <h2>你点名的三支短片，手法其实是同一个</h2>
+  <p>都是「固定一个东西，只变另一个东西」。观众的眼睛不用在画面里找落点，所以快切也不累，看着顺。</p>
+  <div class="grid3" style="margin-top:20px">
+   <div class="film">
+    <h3>Sonnet 5.5 · 13 秒</h3>
+    <div class="k">固定：圆形。变化：物件</div>
+    <ul>
+     <li>舷窗里的地球 → VU 表 → 唱针 → 胶圈 → 唱片 → 燃气灶火圈 → 刻度盘 → 回到舷窗。</li>
+     <li>每镜约 1.1 秒。主题是「快 30%」，就用剪辑速度本身表达快。</li>
+     <li>全是实物微距和模拟仪器，零产品界面。白色衬线「Sonnet 5.5」→「✳ Claude」。</li>
+    </ul>
+   </div>
+   <div class="film">
+    <h3>Opus 5.5 · 20 秒</h3>
+    <div class="k">固定：弧线的位置。变化：材质与年代</div>
+    <ul>
+     <li>同一条弧线穿过太空、面包、蓝图、中世纪手稿、显微切片、铜版画——科学和人文的「拼贴」。</li>
+     <li>节奏先慢后快再停：1.2 秒 → 0.5 秒 → 0.3 秒，最后在型号和标志上停 4 秒。蓄势再释放。</li>
+     <li>文字一词一镜、位置不动，有时沿弧线排。</li>
+    </ul>
+   </div>
+   <div class="film">
+    <h3>IPO 片 · 1 分 12 秒</h3>
+    <div class="k">固定：一句话。变化：句中一个词</div>
+    <ul>
+     <li>首尾都落在米色纸面的 A\ 字标上，书挡式结构。</li>
+     <li>中段是一词一镜的提问（Can… incurable? / second? / Map an entire…），字号对比极端。</li>
+     <li>真实客户项目用等宽字体写成「\ Lake-Tahoe-lead-removal \」——字标里的斜杠变成排版元素。</li>
+     <li>结尾句「What we* make of this moment」里的 we 依次换成客户 logo；简介用星号脚注说明 we 是谁。</li>
+    </ul>
+   </div>
+  </div>
+  <p class="small" style="margin-top:18px">另外看过并测量的：Keep thinking（2025）、There's hope in hard questions（2026.7）、超级碗 A Time and a Place（2026.2）、F1 Pattern of Thought、创作者纪录短片与解释类视频。要点都并入下面的原理。</p>
+ </div>
+</section>
+
+<section class="band" id="principles" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>八条原理：他们做了什么，为什么有效，你现在用代码怎么做</h2>
+
+  <div class="pr"><div><div class="n">一</div><h3>一个想法贯穿一切</h3><p>品牌概念只有一个词：thinking。片尾「Keep thinking.」、纽约报亭快闪送的刺绣帽子只写「thinking」、F1 赞助署名不叫官方 AI 伙伴而叫「Official Thinking Partner」、IPO 片问的全是问题。产品规则也说同一件事：不放广告、不做连续打卡（2026 年 2 月文章《Claude is a space to think》）。</p><p class="small">为什么有效：观众记住的不是画面，是重复出现的同一个意思。承诺和行为一致，暖色才可信。</p></div><div class="how"><b>你现在做</b>先写下你的「一个词」，所有片尾、简介、头像角标都回到它。没有这个词之前，不要做视觉系统。</div></div>
+
+  <div class="pr"><div><div class="n">二</div><h3>形状押韵：固定一个，变化一个</h3><p>Opus 的弧线、Sonnet 的圆、IPO 的句子槽位、Keep thinking 的「Keep ＿＿」（片中用仿 Claude 界面的描边胶囊按钮依次写 Researching、Coding，最后才是 thinking）。</p><p class="small">为什么有效：落点不变，大脑只处理变化的那一层，所以快而不乱，「顺」。</p></div><div class="how"><b>你现在做</b>在代码里把母题的坐标写成常量（例如 1080×1920 里 y=1180 的弧线），每镜只换填充纹理和色彩；文字锚点同样固定。见下方配方 A。</div></div>
+
+  <div class="pr"><div><div class="n">三</div><h3>节奏：加速，然后停住</h3><p>Opus 实测镜头 1.2 → 0.5 → 0.3 秒，最后静止 4 秒；Sonnet 稳定约 1.1 秒；Keep thinking 第一幕乱剪、黑场、倒放、鼓点落下才进第二幕。Hard questions 开头约 18 秒全黑（亮度采样 ≈5/255），只放真人提问的声音。</p><p class="small">为什么有效：张力来自变化的速度，释放来自停顿。前面越快，最后那一下静止越舒服。</p></div><div class="how"><b>你现在做</b>30fps 下：开场镜头 36 帧，逐镜乘 0.8 递减到 9 帧，再给标志 100–120 帧静止。片尾永远留足停顿。</div></div>
+
+  <div class="pr"><div><div class="n">四</div><h3>强调色极度克制，暖是反差挣来的</h3><p>官网 CSS 里中性灰变量出现约 800 次，橙色（Clay #D97757）约 12 次，只给「问 Claude」按钮、焦点环和火花标。Keep thinking 前 21 秒是冷色屏幕（青绿 CRT 点阵字、红色 LED 字映在眼球里），之后才进入暖光实景。片尾橙底卡我取色约 #DA7E5F（压缩后），超级碗版还带暗角，像被灯打亮的卡纸。</p><p class="small">为什么有效：颜色稀缺才有信号意义；暖色在冷色之后出现，观众才感到「回到人间」。</p></div><div class="how"><b>你现在做</b>一个强调色，只出现在 3 个地方：你的标志、关键一个词、片尾底卡。全片至少前三分之一不用它。</div></div>
+
+  <div class="pr"><div><div class="n">五</div><h3>衬线是「声音」，无衬线是「界面」</h3><p>在 claude.ai 里，Claude 的回复用衬线（Anthropic Serif），你的消息和界面用无衬线（Anthropic Sans）。团队原话的意思：衬线代表人性，无衬线代表合成物。片中字幕都是小号白色衬线、整句、带句号（「There's hope in hard questions.」），从不做巨大粗体口号——除了超级碗刻意模仿惊悚片的片名。</p><p class="small">为什么有效：句号和小字号是「平静地说一句话」，不是喊口号。</p></div><div class="how"><b>你现在做</b>中文里，宋体负责「说话」（旁白字幕、观点句），黑体负责「信息」（数据、标签、平台字幕）。字幕字号克制，留足负空间。</div></div>
+
+  <div class="pr"><div><div class="n">六</div><h3>借用人类留下的东西，不画发光大脑</h3><p>2026 年内部团队的「人文拼贴」：老版画、科学图版、手稿、显微照片、半调网点、纸张纹理。Keep thinking 里「思考」被画成手写公式、彩色虚线轨迹、解剖线稿，图形由 Liam Painter 手工制作再实物打印。F1 片把数据做成六边形点阵屏幕上的图案，带景深虚化和色散。招聘启事反复写：重视手工，AI 用在合适的地方。</p><p class="small">为什么有效：研究显示手工标签提高「被关心」的感知（Fuchs 2015），付出感提高作品估值（Kruger 2004），同一作品标「人做的」比标「AI 做的」评分更高（Bellaiche 2023）。</p></div><div class="how"><b>你现在做</b>不是加滤镜，而是让每层质感有出处：扫描你自己的手稿、纸、笔迹当纹理；数据透过「物理屏幕」呈现（点阵 + 色散 + 景深）。见配方 B、C。</div></div>
+
+  <div class="pr"><div><div class="n">七</div><h3>声音是真人做的</h3><p>Keep thinking 用 Madvillain《All Caps》的器乐（Madlib 的采样嘻哈）加一段定制开场；超级碗四支都结束在 Dr. Dre《What's the Difference》的开头；Hard questions 是许多真人的录音提问配稀疏的钢琴。Claude FM 直播流写明「由音乐人制作和策划」。音效与混音多支片子都是同一位：King Lear 的 Ed Downham。</p><p class="small">为什么有效：采样、真人演奏、不完美的人声都在告诉观众「这不是机器生成的」。沉默本身也是声音。</p></div><div class="how"><b>你现在做</b>用真人演奏的授权音乐或自己录的环境声；允许 1–2 秒完全静音；音效晚画面 1 帧。长期固定一个音乐来源（3Blue1Brown、Kurzgesagt 都只用一位作曲/一个工作室）。</div></div>
+
+  <div class="pr"><div><div class="n">八</div><h3>产品退到配角</h3><p>发布短片零界面；创作者纪录片里 Claude 只以手机屏幕出现一个镜头；主角永远是人和手艺。解释类视频由真员工在暖木 + 鼠尾草绿墙（取色 #788C78）的布景里讲，图形是方格纸底 + 手绘感描边标签。</p><p class="small">为什么有效：观众信任的是被展示出来的人和结果，不是界面。</p></div><div class="how"><b>你现在做</b>你的作品集视频里，代码和工具最多出现一次；主角是成品和你的判断。</div></div>
+ </div>
+</section>
+
+<section class="band" id="nocopy">
+ <div class="wrap grid2">
+  <div>
+   <h2>不要抄的</h2>
+   <ul class="no">
+    <li>米色底 + 衬线 + 陶土橙。2026 年已被《纽约客》称为「Claude 美学」泛滥，Fast Company 点名批评「假手工」品牌同质化。</li>
+    <li>火花/星芒形标志、反斜杠字标。这些是 Anthropic 的注册商标资产。</li>
+    <li>网上的「Anthropic 风格」skill 里的数字：多份把字体写成 Poppins/Lora、Söhne/Canela，色值里有官网根本没有的 #cc785c、#c96442，缓动曲线是编的。官网真实动效只是 0.15–0.3 秒 ease-out。</li>
+    <li>给数字画面套颗粒滤镜就叫「人味」。没有出处的质感是新的套路。</li>
+    <li>恐惧式开场。Hard questions 的墓地镜头是全片争议最大的部分——没有人脸、没有可见回报的沉重画面容易被看成操纵。</li>
+   </ul>
+  </div>
+  <div>
+   <h2>该带走的</h2>
+   <ul class="no">
+    <li>一个词贯穿一切的方法。</li>
+    <li>「固定一个、变化一个」的剪辑结构。</li>
+    <li>加速后停顿的节奏。</li>
+    <li>强调色的稀缺用法和冷暖反差。</li>
+    <li>字体分工：一个负责说话，一个负责信息。</li>
+    <li>每一层质感都有真实来源。</li>
+    <li>真人做的声音和沉默。</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="system" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>你的个人品牌系统：用同样的逻辑，长出你自己的</h2>
+  <p>Anthropic 的颜色来自它自己的世界：Geist 时期的色名叫书布（Book Cloth）、牛皮纸（Kraft）、马尼拉纸（Manilla）——图书馆和纸。你的颜色也要从你自己的世界里来。下面是步骤，第 1–3 步需要你来答，我给了起步草案供你改。</p>
+  <div class="scroll" style="margin-top:16px">
+  <table class="stack">
+   <thead><tr><th>步骤</th><th>Anthropic 的答案</th><th>你要回答的问题</th><th>起步草案（待你确认）</th></tr></thead>
+   <tbody>
+    <tr><td data-l="步骤" class="nw">1 一个词</td><td data-l="Anthropic">thinking</td><td data-l="你">你希望观众看完每支作品后带走的那个动作是什么？</td><td data-l="草案">「看见」或「慢一点」——与你追求的 Apple 式平静一致；由你定。</td></tr>
+    <tr><td data-l="步骤" class="nw">2 材料世界</td><td data-l="Anthropic">图书馆、纸、书布</td><td data-l="你">列 10 样你每天真的会摸到的东西：笔记本、某种纸、桌面、窗外的光……</td><td data-l="草案">从这 10 样里取 1 个底色、1 个辅色、1 个强调色，拍照取色，不从色卡挑。</td></tr>
+    <tr><td data-l="步骤" class="nw">3 母题形状</td><td data-l="Anthropic">弧线、圆、句子槽位</td><td data-l="你">哪个简单形状属于你？名字、经历、作品里反复出现的？</td><td data-l="草案">一条横线（地平线 / 下划线）最好用：好固定、好变化、能落字。</td></tr>
+    <tr><td data-l="步骤" class="nw">4 字体分工</td><td data-l="Anthropic">Serif 说话，Sans 界面</td><td data-l="你">—</td><td data-l="草案">思源宋体说话；MiSans 做信息；霞鹜文楷只做「手迹」；英文配 Source Serif 4。全部可免费商用。</td></tr>
+    <tr><td data-l="步骤" class="nw">5 开合规则</td><td data-l="Anthropic">片尾：一句话 + 标志 + 停顿</td><td data-l="你">—</td><td data-l="草案">片头 ≤1.5 秒只出母题；片尾：一句带句号的话 → 你的头像与 @ycdjry / @雷霆俊叶 → 静止 3–4 秒。品牌片不放头像账号。</td></tr>
+    <tr><td data-l="步骤" class="nw">6 声音</td><td data-l="Anthropic">采样嘻哈、钢琴、真人录音</td><td data-l="你">—</td><td data-l="草案">固定一个真人演奏的音乐来源 + 你自己录的环境声；每支至少一处 1 秒静音。</td></tr>
+   </tbody>
+  </table>
+  </div>
+  <p class="small" style="margin-top:12px">草案里的色值留空是故意的：颜色必须来自你拍的实物。定下后我会写进 skill 的 tokens。</p>
+ </div>
+</section>
+
+<section class="band" id="recipes">
+ <div class="wrap">
+  <h2>代码配方（直接给 motion-lab 用）</h2>
+  <div class="grid2">
+   <div class="panel"><h3>A · 形状押韵剪辑</h3><p>母题坐标、文字锚点写成常量；镜头数组只含「纹理 + 两个颜色 + 时长」。时长序列：开场 36 帧，每镜 ×0.8 递减，下限 9 帧；标志静止 100–120 帧。所有镜头硬切，不做溶解。</p></div>
+   <div class="panel"><h3>B · 有出处的胶片质感</h3><p>颗粒按亮度加权、每帧重新播种（中间调最强）；光晕：亮部阈值 0.8 以上，偏红，Screen 叠加，强度 ≤15%；画框轻微漂移（gate weave）≤0.6px，回放时判断而非看静帧。三层顺序：画面 → 光晕 → 颗粒。</p></div>
+   <div class="panel"><h3>C · 数据透过「物理屏幕」</h3><p>生成图案按六边形网格采样成圆点（F1 片做法），再加 1–2px 色散和径向景深模糊。数字的东西因此像被拍下来的实物。</p></div>
+   <div class="panel"><h3>D · 手迹与一词一镜</h3><p>一词一镜：每词 12–18 帧，位置固定，最后一句完整停留 ≥(0.3 秒/词 + 0.5 秒)。手写元素：扫描自己的笔迹，或用 SVG 路径「两帧一换」抖动（on twos），不用连续平滑动画。</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="platforms" style="background:var(--panel)">
+ <div class="wrap grid2">
+  <div>
+   <h2>平台与安全区</h2>
+   <p>抖音、小红书、B 站、视频号都没有公开官方安全区。最稳的办法是按最严格的公开标准做：Google 官方竖屏安全区（1080×1920）——上 288、左 48、右 192、下 672 像素不放重要内容，剩下 840×960 的安全框。字幕和标志放进这个框，左右再各留余量，避开点赞评论栏。发布前在真机上看一遍。</p>
+   <p>竖屏、横屏、方图分别做独立构图，不从横屏裁。</p>
+  </div>
+  <div>
+   <div class="scroll"><table>
+    <thead><tr><th>平台</th><th>画幅</th><th>要点</th></tr></thead>
+    <tbody>
+     <tr><td class="nw">抖音 / 视频号</td><td class="nw">9:16</td><td>按 840×960 安全框；右侧留出互动栏</td></tr>
+     <tr><td class="nw">小红书</td><td class="nw">3:4 封面</td><td>1080×1440；封面就是一张海报</td></tr>
+     <tr><td class="nw">B 站 / YouTube</td><td class="nw">16:9</td><td>YouTube 缩略图测试按观看时长而非点击率选胜者；Shorts 超 1 分钟遇版权声明会全球屏蔽</td></tr>
+     <tr><td class="nw">X</td><td class="nw">16:9 或 1:1</td><td>H.264 High + AAC，30/60fps；普通帖最长 20 分钟；推荐算法看停留时长</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="fonts">
+ <div class="wrap grid2">
+  <div>
+   <h2>中文字体：能用的，和会被告的</h2>
+   <p><b>说话（宋）</b>：思源宋体 / Noto Serif CJK（SIL OFL，7 个字重）。更温暖的选择：朱雀仿宋（OFL，复刻 1932 年聚珍仿宋，仍是测试版）、霞鹜新致宋（单字重，可商用）。</p>
+   <p><b>信息（黑）</b>：思源黑体；MiSans（免费商用）；得意黑（OFL，窄斜体，作者推荐做视频标题和字幕，不做正文）。</p>
+   <p><b>手迹（楷）</b>：霞鹜文楷（OFL），适合笔记、短句。</p>
+   <p><b>英文搭配</b>：Source Serif 4、Newsreader、Instrument Serif（OFL）。</p>
+  </div>
+  <div class="panel">
+   <h3>风险</h3>
+   <p>方正、汉仪批量起诉非常频繁（到 2026 年 8 月两家头部字库分别约 2069、2722 起）。剪辑软件自带字体不等于可以商用；有报道抖音字幕用汉仪旗黑被判赔 3 万元。汉仪没有面向个人自媒体长期账号的授权档。</p>
+   <h3 style="margin-top:14px">中英混排（W3C clreq）</h3>
+   <p>中英之间最多 1/4 em 间距；全角标点，行尾压缩到半角；行距为字号的 50–100%；每行 17–40 字。</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="later" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>以后想实拍：手机起步的最短路径</h2>
+  <div class="grid3">
+   <div><h3>先拍物件，不拍人</h3><p>Sonnet、Opus 两支几乎全是微距实物。用手机微距拍你桌上的东西：纸纹、笔尖、灯丝、水。固定机位，一镜 2–3 秒，每次只拍一个动作。</p></div>
+   <div><h3>光只用一个窗</h3><p>Keep thinking 第二幕全是实景自然光。侧窗光 + 一张白纸反光板就够。拍「冷」的部分用阴天或屏幕光，拍「暖」的用傍晚。</p></div>
+   <div><h3>和代码合成</h3><p>实拍素材当纹理喂进配方 A 的形状押韵结构，比纯代码更有「出处」。记录每段素材是什么、在哪拍——那就是你的真实材料。</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="makers">
+ <div class="wrap">
+  <h2>谁做的（已核对一手来源的部分）</h2>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>作品</th><th>年份</th><th>关键人与公司</th></tr></thead>
+   <tbody>
+    <tr><td data-l="作品">品牌识别：ANTHROP\C 字标、A\ 缩写动画、配色、插画、摄影</td><td data-l="年份" class="nw">2020–23</td><td data-l="人">Geist（波特兰，Tim Kamerer、Eric Mortensen），约 2.5 年；摄影 Aaron Wojack；字体 Styrene（Commercial Type）+ Tiempos（Klim）</td></tr>
+    <tr><td data-l="作品">定制字体 Anthropic Sans / Serif / Mono</td><td data-l="年份" class="nw">2025.9</td><td data-l="人">Chester Jenkins（BSPK）× Geist；字体文件署名「BSPK x Geist x Anthropic」；可变字重 300–800，光学尺寸 16/48</td></tr>
+    <tr><td data-l="作品">anthropic.com 与 claude.com 重建</td><td data-l="年份" class="nw">2025</td><td data-l="人">DBCo（Stewart Scott-Curran、Jordan Egstad）：图书馆/档案馆参照、「页边批注」系统</td></tr>
+    <tr><td data-l="作品">内部 Creative Studio</td><td data-l="年份" class="nw">至今</td><td data-l="人">首位设计师 Everett Katigbak（约 20 人团队）、Kim Bost、Tim Belonax、品牌负责人 Andrew Stirk；原则：温暖胜过现代、可及胜过排他、克制胜过奇观</td></tr>
+    <tr><td data-l="作品">Keep thinking</td><td data-l="年份" class="nw">2025.9</td><td data-l="人">Mother London；导演 Daniel Wolfe（Love Song）；胶片拍摄 André Chemetoff；剪辑 Marsheen；调色 ETC；图形 Stray + 手工图形 Liam Painter；声音 King Lear；音乐 Curation</td></tr>
+    <tr><td data-l="作品">A Time and a Place（超级碗）</td><td data-l="年份" class="nw">2026.2</td><td data-l="人">Mother；导演 Jeff Low（Biscuit）；摄影指导 Mihai Malaimare Jr.；2026 戛纳影视全场大奖、Super Clio；App Store 排名从第 41 升到第 7</td></tr>
+    <tr><td data-l="作品">There's hope in hard questions</td><td data-l="年份" class="nw">2026.7</td><td data-l="人">Mother London / Mother-Made；导演 Myles McAuliffe；档案素材清版 STALKR</td></tr>
+    <tr><td data-l="作品">Pattern of Thought（F1）</td><td data-l="年份" class="nw">2026</td><td data-l="人">Mother + Run Deep；导演 Chris Boyle（Private Island）</td></tr>
+    <tr><td data-l="作品">Opus 4.6 发布片</td><td data-l="年份" class="nw">2026.2</td><td data-l="人">BUCK；多数发布短片由内部 Creative Studio 制作，未公开署名</td></tr>
+   </tbody>
+  </table></div>
+  <p class="small" style="margin-top:12px">说明：调研中途共享搜索额度用尽，对抗式核实没有全部跑完。上表只列有一手来源（制作方案例页、Clios、字体文件、官网 CSS）支持的条目；Claude 火花标志至今没有公开署名设计者，「Claude」名字的来由官方也从未解释。</p>
+ </div>
+</section>
+
+<section class="band" id="sources" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>来源</h2>
+  <ul class="src">
+   <li><a href="https://geist.co/work/anthropic">Geist：Anthropic 案例</a></li>
+   <li><a href="https://x.com/designbizco/status/1972759238049997006">DBCo：扩展识别与定制字体署名</a></li>
+   <li><a href="https://byeverett.com/anthropic">Everett Katigbak 作品页</a></li>
+   <li><a href="https://www.thesubtext.online/all/anthropic-interview">The Subtext：Tim Belonax 访谈</a></li>
+   <li><a href="https://job-boards.greenhouse.io/anthropic/jobs/5114845008">Anthropic 招聘：发布影片导演</a></li>
+   <li><a href="https://www.anthropic.com/news/claude-is-a-space-to-think">Claude is a space to think</a></li>
+   <li><a href="https://stray.london/work/046-claude-keep-thinking/">Stray：Keep thinking</a></li>
+   <li><a href="https://curationmusic.co.uk/portfolio/claude-keep-thinking-dir-daniel-wolfe">Curation Music：Keep thinking 音乐</a></li>
+   <li><a href="https://clios.com/winners-gallery/details?id=223500">Clios：A Time and a Place</a></li>
+   <li><a href="https://www.thehogan.co/works/anthropic-claude---how-can-i-communicate-better-with-my-mom">The Hogan：超级碗音乐</a></li>
+   <li><a href="https://stalkr.com/anthropic-asks-some-hard-questions/">STALKR：Hard questions</a></li>
+   <li><a href="https://www.privateisland.tv/commercials/williamsxclaude">Private Island：Williams × Claude</a></li>
+   <li><a href="https://vimeo.com/1164510643">BUCK：Opus 4.6 影片</a></li>
+   <li><a href="https://raw.githubusercontent.com/anthropics/skills/main/skills/frontend-design/SKILL.md">anthropics/skills：frontend-design</a></li>
+   <li><a href="https://github.com/HalfAI1102/anthropic-art">HalfAI1102/anthropic-art</a></li>
+   <li><a href="https://nngroup.com/articles/ai-sparkles-icon-problem/">NN/g：AI 火花图标问题</a></li>
+   <li><a href="https://nielseniq.com/global/en/news-center/2024/niq-research-uncovers-hidden-consumer-attitudes-toward-ai-generated-ads/">NIQ：AI 生成广告的消费者态度</a></li>
+   <li><a href="https://services.google.com/fh/files/misc/universalsafezones-youtube.pdf">Google：YouTube 通用安全区</a></li>
+   <li><a href="https://docs.x.com/x-api/media/quickstart/best-practices">X 媒体上传最佳实践</a></li>
+   <li><a href="https://github.com/adobe-fonts/source-han-serif">思源宋体</a> · <a href="https://github.com/TrionesType/zhuque">朱雀仿宋</a> · <a href="https://github.com/lxgw/LxgwWenKai">霞鹜文楷</a> · <a href="https://github.com/atelier-anchor/smiley-sans">得意黑</a></li>
+   <li>YouTube：Introducing Claude Sonnet 5.5 / Opus 5.5；What we make of this moment；Keep thinking with Claude；There's hope in hard questions；Team thinking, visualized by Claude（逐帧截取与取色由我完成）</li>
+  </ul>
+ </div>
+</section>
+
+<script>
+{
+ const cells=[
+  ['太空',['#05070d','#1a2a44'],'#ff8a3d','planet'],
+  ['琥珀玻璃',['#2a1606','#7a4512'],'#f2b25c','glass'],
+  ['面包',['#e8dcc8','#d6c3a2'],'#9b6a3a','bread'],
+  ['粉笔蓝图',['#1f4f8a','#1a467c'],'#f4f1e8','print'],
+  ['手稿',['#efe3c4','#e5d5ae'],'#7c8c3e','manu'],
+  ['显微细胞',['#17322b','#24564a'],'#7fd0b0','cell'],
+  ['铜版画',['#e9e4d8','#d8d1c0'],'#2a2620','etch'],
+  ['标志停留',['#0d0f14','#0d0f14'],'#ffffff','end']
+ ];
+ const tex=(k,c)=>{let o='';let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+  if(k==='print'){for(let i=0;i<9;i++)o+=`<line x1="${20+i*40}" y1="0" x2="${60+i*30}" y2="225" stroke="${c}" stroke-width="1.4" opacity=".7"/>`}
+  if(k==='etch'){for(let i=0;i<40;i++)o+=`<line x1="0" y1="${120+i*3}" x2="400" y2="${110+i*3}" stroke="${c}" stroke-width=".8" opacity=".55"/>`}
+  if(k==='cell'){for(let i=0;i<18;i++)o+=`<circle cx="${r()*400}" cy="${120+r()*100}" r="${8+r()*14}" fill="none" stroke="${c}" stroke-width="1.2" opacity=".8"/>`}
+  if(k==='bread'){for(let i=0;i<60;i++)o+=`<circle cx="${r()*400}" cy="${130+r()*90}" r="${1+r()*2.5}" fill="${c}" opacity=".5"/>`}
+  if(k==='planet'){for(let i=0;i<30;i++)o+=`<circle cx="${r()*400}" cy="${r()*110}" r=".9" fill="#fff" opacity="${.3+r()*.6}"/>`}
+  if(k==='manu'){o+=`<path d="M150 118 q20-30 45-12 q18-22 40 0 l-8 14 -70 0z" fill="#8a4b2a" opacity=".85"/>`}
+  if(k==='glass'){o+=`<circle cx="200" cy="230" r="150" fill="none" stroke="${c}" stroke-width="2" opacity=".5"/>`}
+  return o};
+ document.getElementById('sheet').innerHTML=cells.map((c,i)=>{
+  const [name,[a,b],acc,k]=c;
+  const word=['','','There’s','more to','','discover','',''][i];
+  const label=k==='end'?'<text x="200" y="104" text-anchor="middle" font-family="Noto Serif SC,Georgia,serif" font-size="22" fill="#fff">Opus 5.5</text>':'';
+  return `<div class="cell"><svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="225" fill="url(#g${i})"/>${k==='end'?'':`<path class="arc" d="M-20 150 Q200 92 420 150 L420 240 L-20 240Z" fill="${b}" stroke="${acc}" stroke-width="3"/>`}${tex(k,acc)}${word?`<text x="200" y="82" text-anchor="middle" font-family="Noto Serif SC,Georgia,serif" font-size="24" fill="${k==='print'||k==='planet'||k==='cell'||k==='glass'?'#fff':'#1a1612'}">${word}</text>`:''}${label}</svg><span>${name}</span></div>`}).join('');
+ const cuts=[0,1.25,2.33,3.33,3.83,4.00,4.25,4.83,5.42,5.92,6.50,7.08,7.58,8.17,8.75,9.08,9.50,9.83,10.25,10.75,11.00,11.42,11.75,12.08,12.50,12.83,13.00,13.33,13.67,14.00,14.25,14.50,14.83,15.08,15.33,15.58,15.83,16.00,20.02];
+ const d=[];for(let i=1;i<cuts.length;i++)d.push(cuts[i]-cuts[i-1]);
+ const mx=Math.max(...d);
+ document.getElementById('bars').innerHTML=d.map((x,i)=>`<div class="${i===d.length-1?'hold':''}" style="height:${Math.max(4,x/mx*100)}%" title="${x.toFixed(2)} 秒"></div>`).join('');
+}
+</script>
+</body>
+</html>

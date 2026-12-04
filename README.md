@@ -1,0 +1,10 @@
+# Claude brand & film study (2026-12)
+
+Why Anthropic/Claude's films and visual identity feel warm and human, and how to carry the logic (not the surface) into a personal brand.
+
+- Live report page: https://claude.ai/artifact/TKvoTyZLkADhY7fHrLpwS8 (also `report/index.html`)
+- `notes/film-notes.md` - frame-by-frame breakdowns of Sonnet 5.5, Opus 5.5, the IPO film, Keep thinking, Hard questions, Super Bowl, F1 (measured cut times, sampled colours)
+- `research/` - 13 research-track summaries and raw findings with source URLs (fact-check stage incomplete: shared search quota ran out)
+- `skill/human-warmth/` - the Claude skill (install to `~/.claude/skills/human-warmth`); `skill/motion-lab-SKILL.md` shows how motion-lab loads it
+
+Open items: the brand's one word, material world, motif and palette (`skill/human-warmth/references/user-brand.md`).
