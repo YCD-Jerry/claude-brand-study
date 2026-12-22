@@ -9,6 +9,7 @@ Why Anthropic/Claude's films and visual identity feel warm and human, and how to
 - `plates/earth/` - an article illustration made with specimen-plate: the globe from outside, cut open, and underfoot (`python3 plates/earth/earth.py`)
 - `plates/cosmos/` - the same subject at a larger scale: galaxy, planets, earth, and someone at a telescope (`python3 plates/cosmos/cosmos.py`)
 - `plates/pace-the-frontier/` - three illustrations for Dario Amodei's essay [We Must Pace the Frontier](https://darioamodei.com/post/we-must-pace-the-frontier): dividers at the edge of a map, a marked bee, two clocks on one beam
+- `plates/making-shelter-line/` - three illustrations about how the rhythm game [Shelter line](https://github.com/YCD-Jerry/shelter-line) was made: the taps on a pinned barrel, one carp by seven hands, 21 rounds as a nautilus. One blue line runs through all three
 - `skill/human-warmth/` - the Claude skill (install to `~/.claude/skills/human-warmth`); `skill/motion-lab-SKILL.md` shows how motion-lab loads it
 
 Open items: the brand's one word, material world, motif and palette (`skill/human-warmth/references/user-brand.md`).
