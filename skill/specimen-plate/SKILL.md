@@ -31,30 +31,32 @@ Python 3.9+, `numpy`, `Pillow`. No image model, no network.
 - `references/menu.jpg` every ready-made body with its call. `references/bodies.md` recipes that run as they are.
 - `references/topics.md` from a topic to a person or a thing, with a bank of both. `references/lineage.md` what old works teach,
   with sources. `references/style.md` what was measured in 232 originals. `references/sources.md` the originals, and archives.
-- `examples/` twelve plates with source. **Look at the menu and at three plates before you write code.**
-  Somebody: `trust` (two hands meet on a seam) `on_call` (white line at night, a figure from behind) `lifetime` (two faces in one
-  line) `here` (one hand in three inks) `flame` (light from inside the picture) `carried` (only footprints) `worn` (only wear).
-  Something: `translation` `curiosity` `memory` `attention` `growth`.
+- `examples/` sixteen plates with source. **Look at the menu and at three plates before you write code.**
+  Somebody: `trust` (two hands meet on a seam) `grown` (a face, a hand, exact notches) `shell` (a face; one thing, two worlds)
+  `spoon` (a shadow tells it) `stitch` (one gesture twice, coloured ink) `on_call` (white line, a figure from behind) `lifetime` (two
+  faces in one line) `here` (one hand in three inks) `flame` (light from inside the picture) `carried` (only footprints) `worn` (only
+  wear). Something: `translation` `curiosity` `memory` `attention` `growth`.
 
 ## Workflow
 
 1. **Whose life?** Finish the sentence "behind this topic there is somebody who ..." three times, with three different
-   people, not three objects. On-call: somebody who stays awake so that the others can sleep. Open source: somebody who
-   gives a thing away and still has it. If the user has a real trace (their own numbers, handwriting, a tool they wore
-   down), it beats anything invented: ask once, or use what they gave you.
+   people, not three objects. On-call: somebody who stays awake so that the others can sleep. Evaluation: somebody who lays
+   a hand flat on a child's head, once a year. If the user has a real trace (their own numbers, handwriting, a tool they
+   wore down), it beats anything invented: ask once, or use what they gave you.
 2. **Which gesture, or which trace?** Take away the present day: no screens, robots, chips, glowing nets, bulbs, gears.
    What would the body do in any century? Hold, carry, reach, wait, lead, listen, let go, mend, light, look back. Show the
    moment before or after the peak, never the peak. Or leave the person out and show what they left.
-3. **Which exact mark?** One flat thing that is true inside the picture: the string a mason stretched, the one lit
+3. **Which exact mark?** One flat thing that is true inside the picture: the newest notch in the door post, the one lit
    window, the point that both hands have not reached yet.
 4. **The thousand-year test.** Cover the title. Would a stranger in another country and another century feel something?
    Say it in one word. If the word is "clever", go back to 1.
 5. **Write the plan** as the docstring of the script: the sentence; the sheets; which mark repeats and which one breaks
    the row; papers and accent; what an edge crops. If the user is there and the topic is open, offer two or three sentences
    to choose from; otherwise take the strongest and say so.
-6. **Block in** the big shapes, render, look at it at thumbnail size. Then draw, and run the **proof loop at least three
-   times**: render, open the PNG, crop the place where the two things touch and one more at full size, go through the
-   checklist, repair the two worst faults. The last round is only for that place of touch. It is where everyone looks first.
+6. **Block in** the big shapes with `q=.35`, render, look at it at thumbnail size. Then draw, and run the **proof loop at
+   least three times**: render, open the PNG, crop the place where the two things touch and one more at full size, go through
+   the checklist, repair the two worst faults. The last round is only for that place of touch. It is where everyone looks first.
+   In a hurry, start from the example or recipe nearest to your plan and change who it is and what they hold. Never skip the loop.
 7. **Deliver** the PNG (2000 x 1125 unless asked) and the script. Say in one line what it shows. Do not present it as a
    real antique print.
 
@@ -67,7 +69,7 @@ use show in it: the worn handle, the mended crack.
 |---|---|
 | trust, help, teaching, handing over | two hands of different age, and the place where they touch |
 | care, duty, effort, leaving | a figure from behind; the viewer stands where it stands |
-| attention, thought, grief, peace | one large face with closed eyes, or a head bent over what it holds |
+| attention, thought, longing, peace | one large face with closed eyes, or a head bent over what it holds |
 | many people, habit, long time | nobody: worn steps, prints, a hollow |
 | choice, scale, being alone | one small figure in a very large empty field |
 | identity, authorship | a stencil, a traced outline, a thumbprint |
@@ -98,15 +100,15 @@ matters: 1 to 3 marks, same size, same colour. No gradients, no pure white, no p
 
 ```python
 import sys; sys.path.insert(0, "<skill>/scripts")
-from plate import *; from carve import *; from bodies import *; from traces import *
+from plate import *; from carve import *; from bodies import *; from traces import *      # so do not call your own script plate.py
 
 p = Plate(2000, 1125, paper=BONE, seed="my-topic")            # same seed, same picture
 p.tile(0, 0, .5, 1, BONE); p.tile(.5, 0, 1, 1, NIGHT, ink=CHALK)          # fields in fractions; ink drawn on the right is white
 S = Form(1, tall=19)                                          # bodies in one Form shade each other; all in centimetres
 S.bone((0, -30, 0), (0, 14, 0), 1.0)                          # a stick, radius 1
 S.limb(grasp(hand("hold", hold=1., old=.7, arm=40), (0, 0, 0), (0, 1, 0), (-1, -.3, .1), palm=1), 0)
-with p.inside(0, 0, 1000, 1125): G = carve(p, S, 960, 640, size=560, lean=10)          # 560 px for 19 cm
-with p.inside(1000, 0, 2000, 1125): carve(p, S, 960, 640, size=560, lean=10, white=True)
+with p.inside(0, 0, 1000, 1125): G = carve(p, S, 960, 640, size=560, lean=10)          # 560 px for 19 cm; q=.35 to compose, q=1 to print
+with p.inside(1000, 0, 2000, 1125): carve(p, S, 960, 640, size=560, lean=10, white=True, light=(.6, -.5, .6))
 carve(p, person(look=(0, 14, 0)), 1500, 1040, size=700, turn=180, white=True, pitch=4.6, w=1.8)          # from behind
 p.engrave(closed([(90, 1010), (250, 900), (420, 950), (430, 1040), (240, 1070)]), pitch=5, angle=.5)          # any silhouette, lit
 p.dot(*G.every("thumb")[0][:2], 14, SUN)                      # exact marks go where the drawing says
@@ -119,21 +121,21 @@ p.save("my-topic.png")
 | papers | `grid` `dotted` `lined` `halftone` `marble` `writing` (illegible hand) `tint_line` `wash` `wall` (rock) |
 | pens | `compass` `ruled` `stroke` `scribble` `burst` `crayon` `pencil` `ribbon` `thread`; `with p.colored(SCARLET):` for coloured ink |
 | engraved flat | `engrave` (`holes`, `tone(x, y)`) `facet` `tube` `lathe` `leaf` `foliage` `soil` `outline` `knock` (erase behind) |
-| bodies | `carve` with `hand` `grasp` `cupped` `head` `person` `bird` or your own `Form`; `sketch` + `finish=fade(a, b)`; `one_line`; `silhouette` |
+| bodies | `carve` with `hand` `cupped` `head` `bust` `person` `bird` or your own `Form`; `put` and `grasp` set a hand on a thing; `sketch` + `finish=fade(a, b)`; `one_line`; `silhouette` |
 | traces | `thumbprint` `footprint` `spray` `traced` |
-| machine | `bar` `dot` `ring` `square` `cut` (flat paper shape) `label` |
+| machine | `bar` `dot` `ring` `square` `cut` (flat paper shape) `label`; `keep_clean` (no flecks of ink in this box) |
 | real print | `scan` (a public-domain scan, page tone removed; see `sources.md`, check the rights, name the source) |
 
-Later shapes cover earlier ones, so draw back to front. `closed()` for organic outlines, plain point lists for hard corners.
-Scatter by hand with `p.r(12)` on positions, never on the length, thickness or radius of a machine mark. A plate of
-silhouettes takes 3 to 5 seconds, one with bodies 5 to 20: while composing, draw at half size with `pitch=9`.
+Later shapes cover earlier ones, so draw back to front; only machine marks always lie on top. `closed()` for organic outlines,
+plain point lists for hard corners. Scatter by hand with `p.r(12)` on positions, never on the length, thickness or radius of a
+machine mark. A plate of silhouettes takes 3 to 5 seconds, one with bodies 10 to 30.
 
 ## Checklist
 
 - [ ] There is one feeling, it has one word, and it is there without a caption. Someone lives in this picture or has just left it.
 - [ ] The place where things touch is right at full size: fingers go round, feet stand, weight rests.
 - [ ] Every thing could be collected, drawn or photographed, and is anatomically or mechanically right.
-- [ ] One light: from the upper left, or from the flame or window that is in the picture. Heavy lines lie on the far side.
+- [ ] One light to a field: from the upper left, or from the flame or window in the picture. With white line it falls on what matters.
 - [ ] No two hand marks are identical; no two machine marks of a set differ. Seams are exact; what lies on them is not.
 - [ ] One or two marks break the pattern, and they carry the meaning.
 - [ ] No stumps: an arm leaves the picture or fades into pencil. No target rings, no floating parts, no black blots.

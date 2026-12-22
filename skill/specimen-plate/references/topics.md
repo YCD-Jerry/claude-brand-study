@@ -7,13 +7,22 @@ There are two roads. Try the first one first.
 
 ## Somebody
 
-1. "Behind this topic there is somebody who ..." Three endings, three different people.
+1. "Behind this topic there is somebody who ..." Three endings, three different people. Write them down before you choose. The
+   first is usually the idea everyone has.
 2. Take the present day away. What would the body do about it in any century?
 3. The quiet moment: before the rope goes tight, after the door has closed.
 4. The exact mark: one flat thing that belongs to the scene and carries the modern half.
 
 | topic | somebody who ... | picture | exact mark |
 |---|---|---|---|
+| evaluation, benchmarks, progress | lays a hand flat on a child's head, once a year | the head, the hand, the door post | the newest notch |
+| backup, insurance, prevention | holds a hand under the spoon at every meal | a full spoon, and below it an open palm with the spoon's shadow | the spoonful, cut from the next sheet |
+| distillation, apprenticeship | showed it once and let go | a large hand in red chalk, a small one sews on | the first stitch, no better than the others |
+| agents, autonomy | has let go, and the child does not know it yet | a small figure walks, two large hands still open behind it | the gap, exactly one step long |
+| prompting, asking | shows with both hands how big it was | two hands in the air, the palms facing | the bar between them, the only true length |
+| interpretability | lays an ear on a back | one head bent to a broad back | the dot where the heart is |
+| hallucination, false memory | follows the river with a finger, past the edge of the map | the finger, the line running on over bare table | the short bar where the river really ends |
+| long context | carries the first word to the very end | someone walks across all sheets with a thread | the knot at its beginning, still in the hand |
 | on-call, reliability | stays awake so that the others can sleep | a back, a sleeping child on the shoulder | one lit window among many |
 | open source, teaching | gives a thing away and still has it | one candle lights another | two equal flames |
 | guidance, alignment | points, while the other holds on | an old hand, an infant's round its finger | the disc neither has reached |
@@ -37,13 +46,29 @@ There are two roads. Try the first one first.
 | translation | says one word to another ear | two profiles, face to face, one thread between | the seam, where the thread changes ink |
 | attention | has stopped hearing everything else | a bent head | the one thing under it |
 
-The bank is a start. A person or a thing from the user's own story is better than any row of it.
+### When the topic is a feeling
+
+Do not draw the feeling. Draw what somebody does with it, on an ordinary day, when nobody is looking.
+
+| feeling | somebody who ... | picture | exact mark |
+|---|---|---|---|
+| homesickness | holds the sea to one ear | an old head bent to a shell, the seam through it | one roof on the far shore |
+| grief | still sets out two cups | a hand, a cup, and where the other always stood | the ring it left on the table |
+| hope | keeps the best seed back in a lean year | a fist, not quite closed | the one grain that shows |
+| love that has lasted | sits where the draught comes in | two backs on one bench, leaning a little | the strip of sun they share |
+| courage | has only one lamp, and goes | a very small figure at the edge of a night field | the light, no larger than two steps |
+| loneliness | lights the window all the same | one seated figure, a great many dark squares | the lit one |
+| gratitude | turns round once more at the bend | a small figure, looking back | the open door, still warm |
+| joy | throws it up and does not look where it lands | two open hands at the lower edge | the thing in the air |
+
+The banks are a start. A person or a thing from the user's own story is better than any row of them.
 
 ### How to build them
 
 Hold: `grasp`, or `hand(..., hold=radius)`. Give, shelter, let go: `cupped`. Reach, point, feel: `hand("reach")`, `hand("point")`,
-`hand("pinch")`. Carry, lead, wait: `person(arms=..., sit=True)` and a child (`tall=92, young=1`) in one `Form`. Think, sleep, listen:
-`head(...)` with `nod` and `turn`. Wear: `ball(..., cut=True)` into a solid. Absence: `silhouette` + `cut`. See `bodies.md`.
+`hand("pinch")`. Lay a hand on something: `put(hand("open"), ..., by="palm")`. Carry, lead, wait: `person(arms=..., sit=True)` and a
+child (`tall=92, young=1`) in one `Form`. Think, sleep, listen: `bust(look=(turn, nod, lean))`. Wear: `ball(..., cut=True)` into a
+solid. Absence: `silhouette` + `cut`. See `bodies.md`.
 
 ## Something
 

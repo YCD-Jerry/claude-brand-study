@@ -15,15 +15,21 @@ from traces import *
 
 `G = carve(p, form, x, y, size, turn, nod, lean, pitch=6, w=2.2, ...)`
 
-- `x, y` is where the origin of the form lands: the wrist of a hand, the middle between the eyes, the ground under a person.
+- `x, y` is where the origin of the form lands: the wrist of a hand, the middle between the eyes, the ground under a person. With
+  `by="grip"` it is that point instead: a fingertip by its name, "thumb", "palm"; "nose", "ear left"; "feet" of a bird; "bowl".
+- `put(F, at, up, face, by)` does the same inside a `Form`: that point lies at `at`, the fingers (or the crown) go towards `up`, the
+  palm (or the face) looks towards `face`. `grasp` is for a closed hand round a stick, a branch, a finger.
 - `size` is the height in pixels of the whole form: hand 19 cm from wrist to fingertip, head 22, person 168. A `Form` of your own
   says it in `tall`. Everything is in centimetres, so two bodies in one form have the right proportions by themselves.
 - `turn` 0 shows a palm, a face, a front; 180 the back. `nod` brings the top towards the viewer. `lean` turns clockwise in the
   picture: a hand with `lean=90` points right, `-90` left, `180` down.
 - `G.every("index")[0]` is a fingertip in pixels. Put the exact mark there, not where you think it is.
+- `q=.35` for a quick look while composing, `q=1` for the last print: then every pixel is looked at.
 - `pitch` and `w`: 3.8 and 1.5 for a figure 300 px tall, 4.4 and 1.8 for a hand of 200, 5.4 and 2.2 for one of 600, 6.5 and 2.4
   from 900 up. A forearm that ends inside the picture is a stump: give `arm=` enough centimetres to leave it.
-- `light=(-.5, -.5, .85)` is kind to faces, `(-.4, -.75, .5)` rakes over folds, veins and worn stone.
+- `light=(-.5, -.5, .85)` is kind to faces, `(-.4, -.75, .5)` rakes over folds, veins and worn stone. With `white=True` only what is lit
+  is drawn, so turn the light to what matters. `sharp=40` gives cast shadows a hard edge, `marks=.5` fainter creases.
+- `with p.inside(*box):` crops all that is drawn in it, at the exact seam. `box` is what `tile` returns.
 
 ## Recipes
 
@@ -41,7 +47,31 @@ S = Form(1, tall=19, along=(0, 1, 0))
 S.bone((0, -40, 0), (0, 40, 0), 1.1)                                            # a rope, a staff, a branch: radius 1.1
 S.limb(grasp(hand("hold", hold=1.1, arm=44), at=(0, 0, 0), axis=(0, 1, 0), arm=(-1, -.3, .1), palm=-1), 0)
 with p.inside(0, 0, 1000, 1125): carve(p, S, 1010, 560, size=520, lean=8, pitch=5.4)
-with p.inside(1000, 0, 2000, 1125): carve(p, S, 1010, 560, size=520, lean=8, pitch=5.4, white=True)
+with p.inside(1000, 0, 2000, 1125): carve(p, S, 1010, 560, size=520, lean=8, pitch=5.4, white=True, light=(.6, -.5, .6))
+```
+
+```python
+# needle: the hand is set by what it pinches, and it has work to do, so its sleeve is rolled up
+p = Plate(2000, 1125, paper=BONE, seed="needle"); p.tile(0, .5, 1, 1, AZURE)
+carve(p, hand("pinch", old=.3, arm=50, wrist=(46, 0), sleeve=14), 1180, 540, size=760, turn=68, lean=80, by="grip", pitch=5.6)
+p.cut([(1175, 536), (1185, 536), (1181, 860)], SCARLET, alpha=1)
+```
+
+```python
+# offer: an open palm under a bowl
+p = Plate(2000, 1125, paper=IVORY, seed="offer"); p.tile(.5, 0, 1, 1, AMBER)
+S, B = Form(1, tall=19), Form(.4, along=(0, 1, 0), dark=.1)
+B.ball((0, 0, 0), (5, 4, 5)); B.ball((0, 5, 0), (9, 5, 9), edge=.1, k=.2, cut=True); B.ball((0, 1, 0), (4.5, 4.2, 4.5), k=.2, cut=True)
+S.limb(B, 0)
+S.limb(put(hand("open", old=.4, arm=60), (0, -4, 0), up=(1, .1, .25), face=(-.1, 1, .1), by="palm"), 0)
+carve(p, S, 1000, 520, size=860, nod=24, pitch=5.8)
+```
+
+```python
+# face: a head on clothed shoulders bends over the one exact thing. The edge crops it
+p = Plate(2000, 1125, paper=BONE, seed="face"); p.tile(.5, 0, 1, 1, OLIVE)
+carve(p, bust(look=(10, 24, 6), old=.8, smile=.2), 600, 440, size=700, turn=26, pitch=5.8)
+p.dot(1290, 905, 44, SUN)
 ```
 
 ```python
@@ -134,12 +164,14 @@ carve(p, R, 1760, 980, size=440, turn=30, nod=14)
 
 | you see | do |
 |---|---|
-| rings like a target | the surface looks straight along the lines. Turn the body 10 to 20 degrees, or change `along` |
+| rings like a target | the surface looks straight along the lines. Turn the body 10 to 20 degrees, or give its `Form` another `along`, or `bend=-.8` |
 | fingers like sausages, pointing at us | `turn` or `lean` the hand until they run across the picture |
 | a hand that floats beside the thing | `at` must lie on the middle line of the thing, and `hold` must be its radius |
 | a stump at the wrist | more `arm`, or `finish=fade(...)` over a `sketch` |
 | a small thing lost in the hands | make it darker (`dark=.3`), or make it the flat exact mark |
 | two bodies that do not belong together | put them into one `Form`; two `carve` calls cast no shadow on each other |
+| a shadow that disturbs | the other way round: print the two in two calls, as `examples/spoon.py` does |
+| pencil or a tint shows through a body | `carve(..., paper=BONE)` |
 | grey porridge | too many lines for the size: `pitch` up, `w` up; or light from the side, `(-.8, -.4, .4)` |
 | all black, or no shade at all | `tone=lambda x, y, T: T * .8`, or `T * 1.2`; `cross` lower is richer in the shadow |
 | a doll | less smile, more `nod`; let the head turn towards what the hands do; let one shoulder hang (`lean=3`) |
