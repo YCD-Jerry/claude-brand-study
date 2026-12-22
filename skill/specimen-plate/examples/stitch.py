@@ -28,7 +28,7 @@ with p.inside(*paper):
     sketch(p, big, color=SCARLET, alpha=.6, w=1.8, **hers)
     with p.colored(SCARLET):
         carve(p, big, pitch=7.4, w=3, cross=1, tone=lambda x, y, T: np.clip(T - .2, 0, 1) * .84,
-              finish=fade((X + 110, 290), (X - 760, 20)), q=1, **hers)
+              finish=fade((X + 110, 290), (X - 700, 40)), q=1, **hers)
 
 # the thread: from behind the thumb, once round, and out of the cloth where the next stitch begins
 row, long, gap = 808, 48, 32

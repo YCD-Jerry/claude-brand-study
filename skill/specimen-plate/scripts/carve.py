@@ -89,17 +89,17 @@ def _melt(a, b, k):
 
 class Solid:
     """One cone, egg or block, with the direction in which the engraver's lines are counted along it."""
-    __slots__ = "kind c A dims k cut o u v s0 l0 own num".split()
+    __slots__ = "kind c A dims k cut o u v s0 l0 bend num".split()
 
-    def __init__(self, kind, c, A, dims, k, cut, o, u, v, s0, l0, own):
-        self.kind, self.c, self.A, self.dims, self.k, self.cut, self.own = kind, np.asarray(c, float), np.asarray(A, float), dims, k, cut, own
+    def __init__(self, kind, c, A, dims, k, cut, o, u, v, s0, l0, bend):
+        self.kind, self.c, self.A, self.dims, self.k, self.cut, self.bend = kind, np.asarray(c, float), np.asarray(A, float), dims, k, cut, bend
         self.o, self.u, self.v, self.s0, self.l0 = np.asarray(o, float), np.asarray(u, float), np.asarray(v, float), s0, l0
         self.num = [float(q) for q in (*self.c, *self.A.ravel(), *dims)]            # plain floats keep the arrays in single precision
 
     def moved(self, M, t, s):
         d = tuple(q * s for q in self.dims[:3]) + tuple(q * (s if self.kind == "box" else 1) for q in self.dims[3:])
         return Solid(self.kind, M @ self.c * s + t, self.A @ M.T, d, self.k * s, self.cut, M @ self.o * s + t, M @ self.u,
-                     M @ self.v, self.s0 * s, self.l0 * s, self.own)
+                     M @ self.v, self.s0 * s, self.l0 * s, self.bend)
 
     def bound(self):
         """Middle and radius of a ball that holds the solid."""
@@ -131,14 +131,17 @@ class Solid:
 class Form:
     """A body. Its solids melt into each other; its limbs melt into the body but not into one another."""
 
-    def __init__(self, k=.6, tall=10., along=None, side=(1, 0, 0), dark=0.):
+    def __init__(self, k=.6, tall=10., along=None, side=(1, 0, 0), dark=0., bend=None):
         """k: how softly the solids melt together. tall: the height that `size` refers to.
 
         `along` gives all solids one common line direction (the lines are slices square to it), as on a head, a stone or
         a coat; without it the lines are counted along each solid, as on fingers and branches. `dark` is the colour of the
-        stuff itself: 0 marble, .2 hair, .45 a black shoe; below 0 it is lighter than its surroundings.
+        stuff itself: 0 marble, .2 hair, .45 a black shoe; below 0 it is lighter than its surroundings. `bend` says how far the
+        lines bend: below 0 they arch towards the end of a limb and leave no rings on a fingertip (-.5, without `along`), above
+        0 they hang like a chain, as on a head or a coat (.34, with it).
         """
         self.k, self.tall, self.along, self.side, self.dark = k, tall, along, side, dark
+        self.bend = bend if bend is not None else -.5 if along is None else .34
         self.solids, self.limbs, self.marks, self.bones, self.points = [], [], [], [], {}
         self.flow = self.bump = None
 
@@ -169,11 +172,10 @@ class Form:
         self.solids.append(Solid(kind, c, [np.cross(u, n), u, n], dims, self.k if k is None else k, cut, *self._guide(c, u, along, side, s0, l0)))
 
     def _guide(self, o, u, along, side, s0, l0):
-        own = along is not None or self.along is None
-        if not own:
+        if along is None and self.along is not None:
             o, along, side, s0, l0 = (0, 0, 0), self.along, self.side, 0., 0.
         g = u if along is None else unit(along)
-        return o, g, _off(side, g), s0, l0, own
+        return o, g, _off(side, g), s0, l0, self.bend
 
     def limb(self, form, k=None):
         """Add another form. k=0 for something that only touches: a second hand, a held bird, a coat."""
@@ -293,7 +295,7 @@ class Form:
             f = np.array([0, 0, 1.]) - q.u * q.u[2]                    # the way to the viewer, square to the limb: bends the lines
             f = f / np.linalg.norm(f) if np.linalg.norm(f) > .15 else f * 0
             for i, (a, b, e) in enumerate(ways):
-                g = q.u * a + q.v * b + f * (e if e is not None else -.5 if q.own else .34)
+                g = q.u * a + q.v * b + f * (q.bend if e is None else e)
                 g0, g1, g2, c = float(g[0]), float(g[1]), float(g[2]), float(q.s0 * a + q.l0 * b - g @ q.o)
                 S[i] += w * (g0 * x + g1 * y + g2 * z + c)
             W += w
@@ -492,9 +494,8 @@ def carve(p, F, x, y, size, turn=0, nod=0, lean=0, pitch=6., light=LIGHT, way=(1
             outline, so turn `light` until it falls on what matters
     finish  f(x, y) -> 1 finished .. 0 bare paper; `fade(a, b)` makes one. Put `sketch` under what is left open
     tone    f(x, y, T) -> T, to darken or clear a place by hand (0 paper .. 1 black)
-    way, across   the two line directions: (along the form, across it, how far the lines bend). cross: the tone at which the second
-            starts, 1 for none. Below 0 the lines arch towards the end of a limb and leave no rings on a fingertip, above 0 they
-            hang like a chain, as on a head or a coat; None takes for each part what suits it
+    way, across   the two line directions: (along the form, across it, how far they bend; None: as each `Form` has it).
+            cross: the tone at which the second starts, 1 for none
     marks   strength of creases, lashes and seams, 0 for none. sharp: the edge of cast shadows, 9 as by day, 40 as by a candle
     paper   a colour. Ink behind the body is hidden anyway; with this, pencil and tints behind it are too
     q       samples per pixel. .35 is quick, for composing; 1 is for the last print. Left alone it is 820 across the body

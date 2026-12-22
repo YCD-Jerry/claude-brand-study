@@ -1,6 +1,6 @@
 """menu: every body and trace on one page, to choose from; also a quick test that the engine works.
 
-    python3 menu.py out.jpg            # about a minute. The result is kept as references/menu.jpg
+    python3 menu.py out.jpg            # a minute or two. The result is kept as references/menu.jpg
 """
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-from bodies import bird, cupped, grasp, hand, head, person
-from carve import Form, carve, fade, sketch
-from plate import BONE, CHALK, FONT, IVORY, MINT, NIGHT, PEACH, SCARLET, SKY, Plate
+from bodies import bird, bust, cupped, grasp, hand, head, person
+from carve import Form, carve, fade, put, silhouette, sketch
+from plate import BONE, CHALK, FONT, IVORY, MINT, NIGHT, PEACH, SAGE, SCARLET, SKY, Plate
 from traces import footprint, spray, thumbprint, traced, wall
 
 CW, CH, COLS = 286, 400, 7
@@ -21,6 +21,17 @@ def stick(radius=.9, **kw):
     S = Form(1, tall=19)
     S.bone((0, -13, 0), (0, 13, 0), radius)
     S.limb(grasp(hand("hold", hold=radius, arm=14), (0, 0, 0), (0, 1, 0), (-1, -.35, .1), **kw), 0)
+    return S
+
+
+def offered():
+    """A bowl on an open hand."""
+    S, B = Form(1, tall=19), Form(.4, along=(0, 1, 0), dark=.1)
+    B.ball((0, 0, 0), (5, 4, 5))
+    B.ball((0, 5, 0), (9, 5, 9), edge=.1, k=.2, cut=True)
+    B.ball((0, 1, 0), (4.5, 4.2, 4.5), k=.2, cut=True)
+    S.limb(B, 0)
+    S.limb(put(hand("open", "left", arm=9), (0, -4, 0), up=(-1, .1, .25), face=(.1, 1, .1), by="palm"), 0)
     return S
 
 
@@ -52,12 +63,22 @@ def cells():
     yield "cupped + bird", BONE, None, lambda p, x, y: carve(p, perched(), x, y - 96, 190, nod=-12, turn=-14, pitch=4.2, w=1.7)
     yield "grasp(...)", BONE, None, lambda p, x, y: carve(p, stick(), x + 20, y - 190, 210, lean=10, pitch=4.4, w=1.8)
     yield "grasp(..., palm=1)", BONE, None, lambda p, x, y: carve(p, stick(palm=1), x + 20, y - 190, 210, lean=10, pitch=4.4, w=1.8)
+    yield 'put(..., by="palm")', BONE, None, lambda p, x, y: carve(p, offered(), x, y - 200, 200, nod=24, pitch=4.4, w=1.8)
+    yield "sleeve=4", BONE, None, lambda p, x, y: carve(p, hand("rest", "left", arm=16, sleeve=4), x + 14, y - 130, 210, turn=160, lean=8, pitch=4.4, w=1.8)
+
+    def sewing(p, x, y):
+        p.stroke([(x + 40, y - 250), (x + 41, y - 160), (x + 40, y - 70)], 2, taper=0, wob=.3)
+        carve(p, hand("pinch", arm=20, wrist=(46, 0), sleeve=8), x + 40, y - 250, 210, turn=68, lean=80, by="grip", pitch=4.4, w=1.8)
+    yield 'by="grip"', BONE, None, sewing
     yield "head(young=1)", PEACH, None, lambda p, x, y: carve(p, head("short", young=1), x, y - 190, 240, nod=6, pitch=4.2, w=1.8)
     yield 'head("short")', PEACH, None, lambda p, x, y: carve(p, head("short"), x, y - 200, 240, nod=4, pitch=4.2, w=1.8)
     yield "turn=-35, nod=14", PEACH, None, lambda p, x, y: carve(p, head(), x, y - 200, 240, turn=-35, nod=14, pitch=4.2, w=1.8)
     yield "turn=90", PEACH, None, lambda p, x, y: carve(p, head(), x, y - 200, 240, turn=90, pitch=4.2, w=1.8)
     yield "old=1, smile=.6", PEACH, None, lambda p, x, y: carve(p, head(old=1, smile=.6), x, y - 200, 240, turn=20, nod=6, pitch=4.2, w=1.8)
     yield "turn=180", PEACH, None, lambda p, x, y: carve(p, head(), x, y - 200, 240, turn=180, pitch=4.2, w=1.8)
+    yield "bust()", SAGE, None, lambda p, x, y: carve(p, bust(), x, y - 232, 170, turn=-18, pitch=4.2, w=1.8)
+    yield "look=..., old=1", SAGE, None, lambda p, x, y: carve(p, bust(look=(12, 22, 8), hair="short", old=1), x, y - 226, 170, turn=24, pitch=4.2, w=1.8)
+    yield "bust(young=1)", SAGE, None, lambda p, x, y: carve(p, bust(young=1, hair="short"), x, y - 206, 180, turn=22, nod=4, pitch=4.2, w=1.8)
     yield "white=True", NIGHT, CHALK, lambda p, x, y: carve(p, head(), x, y - 200, 240, turn=25, nod=8, pitch=4.4, w=1.6, white=True)
     yield "person()", BONE, None, lambda p, x, y: carve(p, person(look=(0, 8, 0)), x, y - 60, 310, turn=20, pitch=3.8, w=1.5)
     yield "turn=180", BONE, None, lambda p, x, y: carve(p, person(), x, y - 60, 310, turn=180, pitch=3.8, w=1.5)
@@ -66,6 +87,7 @@ def cells():
     yield "old=1, arms=[...]", BONE, None, lambda p, x, y: carve(p, person(old=1, look=(0, 20, 0), arms=[((s * 21, 110, 2), (s * 6, 112, 24), (-s * .2, 1, .3), "cup") for s in (-1, 1)]), x, y - 60, 310, turn=-28, pitch=3.8, w=1.5)
     yield "a child of three", BONE, None, lambda p, x, y: carve(p, person(tall=92, young=1, hair="short"), x, y - 60, 170, turn=20, pitch=3.4, w=1.5)
     yield "two in one Form", BONE, None, lambda p, x, y: carve(p, two(), x - 32, y - 60, 310, turn=180, pitch=3.8, w=1.5)
+    yield "silhouette(...)", BONE, None, lambda p, x, y: p.cut(silhouette(p, person(step=16, hem=40), x, y - 60, 310, turn=70)[0], SCARLET)
     yield "bird()", SKY, None, lambda p, x, y: carve(p, bird(), x + 26, y - 190, 150, pitch=4, w=1.7)
     yield "bird(wings=1)", SKY, None, lambda p, x, y: carve(p, bird(1), x + 22, y - 170, 140, turn=-16, pitch=4, w=1.7)
 

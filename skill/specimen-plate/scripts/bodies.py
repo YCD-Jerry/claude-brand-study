@@ -147,7 +147,7 @@ def hand(shape="open", side="right", young=0., old=0., hold=None, curl=None, spr
 def _sleeve(bent, start, arm, wide):
     """Linen round the forearm: a turned-up cuff, small pleats behind it, then a few long folds."""
     d, u, v = (bent @ np.array(q, float) for q in ((0, -1, 0), (1, 0, 0), (0, 0, 1)))
-    S, wide = Form(.45, along=d + .4 * u, side=v, dark=.07), wide + .35
+    S, wide = Form(.45, along=d + .4 * u, side=v, dark=.07, bend=-.35), wide + .35
     S.bone(d * start, d * arm, wide, wide + .045 * (arm - start), flat=.94, face=v, k=.4)
     S.bone(d * (start + .8), d * (start + 2.6), wide + .5, wide + .48, flat=.94, face=v, k=.3, frame=False)
     S.ball(d * (start - 6), (12, 6, 12), axis=d, edge=.35, k=.35, cut=True)                                  # cut straight, and open
@@ -416,7 +416,7 @@ def bust(look=(0, 0, 0), hair="knot", smile=.35, young=0., old=0., coat=.24, dar
     """A head on shoulders in a plain wrapped robe, to be drawn large; the origin lies between the eyes as long as `look` is 0.
 
     look    (turn, nod, lean) of the head on its neck: nod=25 looks at what the hands hold, lean=12 listens
-    Shoulders at (-+15, -24), 46 cm down to the edge, so let the picture crop it. Set size for the head: 22 cm.
+    Shoulders at (-+15, -24), a child's higher; 46 cm down to the edge, so let the picture crop it. Set size for the head: 22 cm.
     points: "mouth", "nose", "ear left", "ear right" (of the picture), "chest". For hands add `put(...)` in one `Form` with it
     """
     S, M, hinge = Form(1., tall=22.), pose(*look), np.array([0, -9., -4.5])
@@ -424,15 +424,16 @@ def bust(look=(0, 0, 0), hair="knot", smile=.35, young=0., old=0., coat=.24, dar
     H.points.update({"ear left": (-7.6, -.6, -1.1), "ear right": (7.6, -.6, -1.1)})
     H = H.moved(M, hinge - M @ hinge)
     S.limb(H, 0)
-    S.points.update(H.points, chest=(0, -34, 8))
-    skin, r = Form(3, along=(0, 1, 0), dark=.03), 1 - .3 * young
-    skin.bone(hinge + M @ np.array([0, 4.5, 1.0]), (0, -21, -4.4), 4.5 * r, 4.8 * r, k=2.8)            # neck, its two cords, chest
+    r, up = 1 - .3 * young, 5.5 * young                                                                # a child has hardly any neck
+    S.points.update(H.points, chest=(0, up - 34, 8))
+    skin = Form(3, along=(0, 1, 0), dark=.03)
+    skin.bone(hinge + M @ np.array([0, 4.5, 1.0]), (0, up - 21, -4.4), 4.5 * r, 4.8 * r, k=2.8)        # neck, its two cords, chest
     for x in (-1, 1):
-        skin.bone(H.points["ear left" if x < 0 else "ear right"] + np.array([-x * 2.6, -4.6, -1.6]), (x * 1.2, -21.5, 1.4), .8 * r, .8 * r, k=1.9)
-    skin.bone((0, -26, -2.5), (0, -50, -2), 10.7, 11.2, flat=.74)
-    skin.bone((0, -25.5, -4.6), (0, -19, -4.4), 8.0, 5.4, k=4)
+        skin.bone(H.points["ear left" if x < 0 else "ear right"] + np.array([-x * 2.6, -4.6, -1.6]), (x * 1.2, up - 21.5, 1.4), .8 * r, .8 * r, k=1.9)
+    skin.bone((0, up - 26, -2.5), (0, up - 50, -2), 10.7, 11.2, flat=.74)
+    skin.bone((0, up - 25.5, -4.6), (0, up - 19, -4.4), 8.0, 5.4, k=4)
     S.limb(skin, 0)
-    C = Form(3, along=(0, 1, 0), dark=coat)                                                            # the robe
+    robe, C = Form(1.), Form(3, along=(0, 1, 0), dark=coat, bend=-.8)                                  # the robe
     C.bone((0, -26, -2.5), (0, -50, -2), 11.6, 12.3, flat=.74)
     C.bone((0, -25.5, -4.6), (0, -17.5, -4.8), 8.9, 6.4, k=4)
     for x in (-1, 1):
@@ -448,12 +449,13 @@ def bust(look=(0, 0, 0), hair="knot", smile=.35, young=0., old=0., coat=.24, dar
         d = np.stack([np.sin(a), 0 * a, np.cos(a)], 1)                                                 # from outside, straight in to the cloth
         hems.append(C.drape(np.stack([0 * y, y, 0 * y - 3.5], 1) + d * 26, -d) + d * .25)
     C.bone((0, -31, 7.5), (0, -13, 2.5), .3, 7.4, k=.2, cut=True)                                      # open at the throat
-    S.limb(C, 0)
+    robe.limb(C, 0)
     for i, q in enumerate(hems):                                                                       # its left side lies over the right
-        band, n = Form(.4, along=(0, 1, 0), dark=coat - .1), 0.
+        band, n = Form(.4, along=(0, 1, 0), dark=coat - .1, bend=-.8), 0.
         for a, b in zip(q[:-1], q[1:]):
             n = band.bone(a, b, 1.05, flat=.5 + .1 * i, face=(a + b) / 2 * [1, 0, 1] + [0, 0, 3.5], k=.3, s0=n, frame=False)
-        S.limb(band, 0)
+        robe.limb(band, 0)
+    S.limb(robe.moved(t=(0, up, 0)), 0)
     return S
 
 
