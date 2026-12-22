@@ -21,9 +21,9 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-from plate import INK, SEPIA, SS, catmull, ellipse, normals
+from plate import SEPIA, SS, normals
 
 FAR = 1e5
 LIGHT = (-.5, -.56, .66)                  # from the upper left, a little in front (picture space: y down, z to the viewer)
@@ -468,14 +468,13 @@ def place(p, F, x, y, size, turn=0, nod=0, lean=0):
 
 
 def carve(p, F, x, y, size, turn=0, nod=0, lean=0, pitch=6., light=LIGHT, way=(1, .16, .34), across=(1, 1.15, .2), lo=.15, dark=1.,
-          cross=.55, w=2.2, dots=True, white=False, finish=None, tone=None, line=None, rim=.35, marks=True, q=None):
+          cross=.55, w=2.2, dots=True, white=False, finish=None, tone=None, rim=.35, marks=True, q=None):
     """Print a form on plate p: its origin at x, y (pixels), `size` pixels for its full height, turned by `pose`.
 
     pitch   distance between lines: 4 to 5 for small figures, 5 to 6 for a hand or head, 7 and more for a giant one
     light   where the light comes from; (-.5, -.5, .85) is kind to faces, (-.4, -.75, .5) rakes over folds and tendons
     white   the lines are the light instead of the shade, for CHALK ink on CYANOTYPE or NIGHT
     finish  f(x, y) -> 1 finished .. 0 bare paper; `fade(a, b)` makes one. Put `sketch` under what is left open
-    line    f(x, y) -> a line count that replaces the slices; `spiral(x, y, pitch)` draws everything in one single line
     tone    f(x, y, T) -> T, to darken or clear a place by hand (0 paper .. 1 black)
     way, across   the two line directions: (along the form, across it, towards the viewer). cross: where the second starts
 
@@ -498,16 +497,13 @@ def carve(p, F, x, y, size, turn=0, nod=0, lean=0, pitch=6., light=LIGHT, way=(1
     X, Y = np.meshgrid(np.arange(BW, dtype=np.float32) / SS + box[0], np.arange(BH, dtype=np.float32) / SS + box[1])
     done = None if finish is None else np.clip(finish(X, Y), 0, 1).astype(np.float32)
     warp = (p.field(BW, BH, 150) - .5) * pitch * 1.3
-    if line is not None:
-        ink, _ = _cut(p, line(X, Y) * pitch, T, U, pitch, lo, dark, done)
-    else:
-        A, v1 = _cut(p, S1 + warp, T, U, pitch, lo, dark, done)
-        B, v2 = _cut(p, S2 - warp, (T - cross) / (1 - cross) * .8, U, pitch * 1.06, .1, dark, done)
-        ink = np.maximum(A, B)
-        if dots:                                                       # a dot in the middle of each white lozenge
-            r = np.clip((T - .42) * .5, 0, .17) * (1 if done is None else done) * (T < cross + .12)
-            d = np.hypot(v1 - np.round(v1), v2 - np.round(v2))
-            ink = np.maximum(ink, np.where(r > .02, np.clip((r - d) * pitch * SS * .5 + .5, 0, 1), 0))
+    A, v1 = _cut(p, S1 + warp, T, U, pitch, lo, dark, done)
+    B, v2 = _cut(p, S2 - warp, (T - cross) / (1 - cross) * .8, U, pitch * 1.06, .1, dark, done)
+    ink = np.maximum(A, B)
+    if dots:                                                           # a dot in the middle of each white lozenge
+        r = np.clip((T - .42) * .5, 0, .17) * (1 if done is None else done) * (T < cross + .12)
+        d = np.hypot(v1 - np.round(v1), v2 - np.round(v2))
+        ink = np.maximum(ink, np.where(r > .02, np.clip((r - d) * pitch * SS * .5 + .5, 0, 1), 0))
     edge = _contour(V, w, V.size * .02)
     if done is not None:                                               # and the outline runs dry before the shading does
         edge = edge * (done + (p.field(BW, BH, 60) - .5) * .5 > .22)
@@ -516,7 +512,13 @@ def carve(p, F, x, y, size, turn=0, nod=0, lean=0, pitch=6., light=LIGHT, way=(1
     cur = np.asarray(p.ink.crop(b))
     p.ink.paste(Image.fromarray(np.where(shape | (edge > .02), ink * 255, cur).astype(np.uint8)), b[:2])
     if marks:
+        if white:                                                      # a crease is a line without light
+            lit, p.ink = p.ink, Image.new("L", p.ink.size, 0)
+            p.d = ImageDraw.Draw(p.ink)
         _marks(p, G, V, finish)
+        if white:
+            p.ink = ImageChops.subtract(lit, p.ink)
+            p.d = ImageDraw.Draw(p.ink)
     return G
 
 
@@ -590,9 +592,58 @@ def fade(a, b):
     return lambda x, y: np.clip(1.15 - 1.15 * ((x - float(a[0])) * d[0] + (y - float(a[1])) * d[1]) / n, 0, 1)
 
 
-def spiral(x, y, pitch):
-    """For `line`: one line that winds out from x, y and never lifts, after Claude Mellan's engraving of 1649."""
-    return lambda X, Y: np.hypot(X - x, Y - y) / pitch - np.arctan2(Y - y, X - x) / (2 * math.pi)
+def one_line(p, bodies, radius=480, pitch=8.4, light=LIGHT, thin=.15, thick=.85, rim=.4):
+    """One or more forms in one single line that is never lifted; all the shade is in its width. After Claude Mellan, 1649.
+
+    bodies: [(form, x, y, size), ...] or (form, x, y, size, turn, nod, lean), from left to right. The line comes in from the left
+    edge, winds to the middle of the first one (a head: the tip of the nose) and out again, runs on to the next, and leaves at the
+    right edge. Give each a clear disc of `radius` pixels.
+    """
+    path, tones = [], []
+    for i, (F, x, y, size, *turned) in enumerate(bodies):
+        G, box = place(p, F, x, y, size, *turned)
+        V = View(G, box, min(1., 820 / max(box[2] - box[0], box[3] - box[1])), light)
+        T = _put(V.H * V.W, V.i, np.clip(V.tone(rim) + V.lines(((1, 0, 0),), V.size * .011)[-1], 0, 1), 0.).reshape(V.H, V.W)
+        T = np.maximum(V._up(T), _contour(V, 2.6, V.size * .02) * .95)
+        lines = Image.new("L", (T.shape[1], T.shape[0]), 0)             # the creases are only a thicker place in the line
+        for P, w, *_ in sorted(G.every("marks"), key=lambda m: m[1]):
+            w *= 34 ** -.6 / 4
+            if w > .2:
+                ImageDraw.Draw(lines).line([((a - box[0]) * SS, (b - box[1]) * SS) for a, b in P[:, :2]], fill=int(255 * min(1, .25 + .75 * w)),
+                                           width=int(pitch * SS * min(1., .55 + .45 * w)))
+        T = np.maximum(T, np.asarray(lines.filter(ImageFilter.GaussianBlur(2)), np.float32) / 255 * .95 * V.shape())
+        cx, cy = G.points["nose"][:2] if "nose" in G.points else ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+        tones.append((box, T, cx, cy))
+        s = -1 if i % 2 else 1                                         # in at the top and out below, then the other way round
+        n = int(radius ** 2 * math.pi / pitch / 5.2)
+        r = np.sqrt(np.linspace(0, 1, n)) * radius
+        a = r / pitch * math.pi
+        a = -s * (a - a[-1])
+        arm = lambda q: np.stack([cx + r * np.cos(a + q), cy + r * np.sin(a + q)], 1)
+        path += [arm(-s * math.pi / 2)[::-1], arm(s * math.pi / 2)[1:]]
+    first, last = path[0][0], path[-1][-1]
+    P = [np.array([[-30, first[1] + p.r(10)], [first[0] * .4, first[1] + p.r(6)]])] + path + [np.array([[(last[0] + p.w) / 2, last[1] + p.r(6)], [p.w + 30, last[1] + p.r(10)]])]
+    P = np.vstack([P[0]] + [_joined(u, v) for u, v in zip(P, P[1:])])
+    n = len(P)
+    P = P + normals(P) * ((p.wave(n, 700) * .22 + p.wave(n, 60) * .05) * pitch)[:, None]
+    t = np.zeros(n)
+    for box, T, cx, cy in tones:
+        i, j = ((P[:, 1] - box[1]) * SS).astype(int), ((P[:, 0] - box[0]) * SS).astype(int)
+        on = (i >= 0) & (i < T.shape[0]) & (j >= 0) & (j < T.shape[1]) & (np.hypot(P[:, 0] - cx, P[:, 1] - cy) < radius - pitch * .6)
+        t[on] = np.maximum(t[on], T[i[on], j[on]])
+    w = np.maximum(pitch * (thin + (thick - thin) * np.clip((t - .08) / .92, 0, 1) ** .9), 1.25) * (1 + .1 * p.wave(n, 25))
+    p.ribbon(P, w)
+    return P
+
+
+def _joined(u, v):
+    """The points v, reached from the end of u by a smooth piece of line."""
+    d = np.hypot(*(v[0] - u[-1]))
+    if d < 6:
+        return v
+    a, b = unit(u[-1] - u[-2]) * d / 3, unit(v[1] - v[0]) * d / 3
+    t = np.linspace(0, 1, int(d / 3) + 2)[1:-1, None]
+    return np.vstack([(1 - t) ** 3 * u[-1] + 3 * (1 - t) ** 2 * t * (u[-1] + a) + 3 * (1 - t) * t ** 2 * (v[0] - b) + t ** 3 * v[0], v])
 
 
 def silhouette(p, F, x, y, size, turn=0, nod=0, lean=0, smooth=3):
@@ -652,23 +703,4 @@ def sketch(p, F, x, y, size, turn=0, nod=0, lean=0, color=SEPIA, alpha=.62, w=1.
             k = r * (1 + .035 * p.wave(46, 14)) + np.linspace(-1, 1, 46) * p.r(1.8)
             paths.append(np.stack([c[0] + k * np.cos(t), c[1] + k * np.sin(t)], 1))
     p.pencil(paths, w, color, alpha)
-    return G
-
-
-def spray(p, F, x, y, size, turn=0, nod=0, lean=0, color=(150, 62, 38), reach=.16, alpha=.9, grain=1.):
-    """The shape left bare in blown pigment, as in a cave: put a hand on the wall, blow ochre round it, take it away."""
-    G, _ = place(p, F, x, y, size, turn, nod, lean)
-    far = size * reach
-    box = tuple(int(v) for v in (max(0, G.lo[0] - far * 3), max(0, G.lo[1] - far * 3), min(p.w, G.hi[0] + far * 3), min(p.h, G.hi[1] + far * 3)))
-    W, H = box[2] - box[0], box[3] - box[1]
-    V = View(G, box, .5, shade=False)
-    m = Image.fromarray((V.hit * 255).astype(np.uint8))
-    near = sum(np.asarray(m.filter(ImageFilter.GaussianBlur(far * .5 * k)), np.float32) / 255 * f for k, f in ((.35, .5), (1., .9), (1.9, .8)))
-    near = np.asarray(Image.fromarray(near).resize((W, H), Image.BILINEAR))
-    edge = np.asarray(m.resize((W, H), Image.BILINEAR).filter(ImageFilter.GaussianBlur(1.6)), np.float32) / 255
-    cloud = near * (.55 + .9 * p.field(W, H, far * .8)) * (.75 + .5 * p.field(W, H, 24))
-    fine = p.R.random((H, W), np.float32) * .6 + p.field(W, H, 2.2) * .4
-    a = np.clip(cloud * 1.5 - .12 - (fine - .5) * .95 * grain, 0, 1) * np.clip(1.15 - edge * 1.5, 0, 1)
-    a = np.asarray(Image.fromarray((a * 255 * alpha).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.7)))
-    p.ground.paste(color, box[:2], Image.fromarray(a))
     return G

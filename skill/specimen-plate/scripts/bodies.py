@@ -19,7 +19,7 @@ from plate import catmull
 rad = math.radians
 
 # For index, middle, ring and little finger the bend at (knuckle, middle joint, end joint), then the spread. For the thumb
-# (out, forward, bend, bend), or what it touches: the tip of a finger, or "over" the folded ones.
+# (out, forward, bend, bend), or what it touches: the tip of a finger, "over" the folded ones, "round" the thing it holds.
 HANDS = {
     "open": (((4, 7, 5), (3, 7, 5), (5, 9, 6), (8, 11, 8)), (11, 2, -7, -17), (50, 22, 6, 8)),
     "rest": (((16, 26, 14), (22, 32, 16), (28, 36, 18), (32, 34, 18)), (5, 1, -4, -10), (36, 36, 12, 16)),
@@ -27,17 +27,18 @@ HANDS = {
     "cup": (((34, 34, 18), (36, 36, 18), (36, 38, 20), (34, 38, 20)), (4, 1, -3, -8), (34, 52, 10, 14)),
     "point": (((2, 6, 4), (74, 98, 44), (78, 100, 46), (80, 98, 46)), (2, 1, -1, -3), "over"),
     "pinch": (((48, 44, 22), (32, 36, 20), (22, 30, 16), (14, 26, 14)), (3, 1, -4, -11), "index"),
-    "hold": (((62, 88, 44), (66, 90, 46), (68, 92, 46), (66, 90, 44)), (2, 1, -1, -3), "over"),
+    "hold": (None, (2, 1, -1, -3), "round"),
 }
 FINGERS = "index", "middle", "ring", "little"
 
 
-def hand(shape="open", side="right", young=0., old=0., curl=None, spread=None, thumb=None, wrist=(0, 0), arm=12.):
+def hand(shape="open", side="right", young=0., old=0., hold=.9, curl=None, spread=None, thumb=None, wrist=(0, 0), arm=12.):
     """A hand, palm to the viewer and fingers up; the origin is the wrist. turn=180 shows its back, turn=90 its edge.
 
     shape   one of HANDS; `curl`, `spread` and `thumb` replace parts of it
     young   a small child's: short round fingers, dimples for knuckles. Scale it by about .45 beside a grown hand
     old     thick joints, tendons, veins, more creases
+    hold    for the shape "hold": the radius of the thing it closes round, .3 a pencil, 1.2 a broomstick. See `grasp`
     wrist   how far the hand is bent towards its palm and swayed towards its thumb, in degrees
     arm     length of the forearm that is shown; make it long enough to leave the picture, or fade it
 
@@ -72,30 +73,42 @@ def hand(shape="open", side="right", young=0., old=0., curl=None, spread=None, t
         for q in (((-2.4, 6.4), (-1.9, 5.0), (-.9, 3.9), (-.8, 1.6)), ((1.6, 6.6), (1.5, 5.2), (.4, 4.2), (-.9, 3.9)), ((-.3, 6.3), (.3, 5.3), (.4, 4.2))):
             for (x0, y0), (x1, y1) in zip(q[:-1], q[1:]):
                 H.bone((x0, y0, -1.12), (x1, y1, -1.12), .17 * old + .06, k=.32, s0=y0, l0=x0, along=(0, 1, 0), frame=False)
-    grip, laid = [], []
+    laid = []
     for i, name in enumerate(FINGERS):
         lengths = np.array(((4.35, 2.65, 1.95), (4.75, 3.0, 2.05), (4.4, 2.85, 2.05), (3.45, 2.15, 1.85))[i]) * short
         girth = np.array(((.98, .85, .77, .66), (1., .87, .79, .68), (.95, .83, .75, .65), (.84, .72, .66, .57))[i]) * fat
         a, up = rad(spread[i]), np.array([0, 0, 1.])
+        if curl is None:                                                                                     # laid on the thing, segment by segment
+            half = [math.degrees(math.atan(q / 2 / (hold + girth[1]))) for q in lengths]
+            bends = min(half[0], 88), min(half[0] + half[1], 104), min(half[1] + half[2], 66)
+        else:
+            bends = curl[i]
         side0, d0 = np.array([math.cos(a), -math.sin(a), 0]), np.array([math.sin(a), math.cos(a), 0])
-        bend = np.cumsum([rad(c) for c in curl[i]])
+        bend = np.cumsum([rad(c) for c in bends])
         ds, pads = [math.cos(b) * d0 + math.sin(b) * up for b in bend], [math.cos(b) * up - math.sin(b) * d0 for b in bend]
         F, joints = _digit(knuckle[i], ds, pads, lengths, girth[:3], girth[1:], .97, side0, knuckle[i][1], knuckle[i][0], old)
         H.limb(F, 1.15)
         H.points[name] = joints[-1]
-        grip.append((knuckle[i] * .3 + joints[1] + joints[2] + joints[3] * .7) / 3)
         laid.append((joints, pads, girth))
-    H.points.update(grip=np.mean(grip, 0), palm=np.array([0, 5.2, 1.4]), wrist=np.zeros(3))
+    grip = np.mean(knuckle, 0) + [0, 0, hold + .9 * fat]
+    H.points.update(grip=grip, palm=np.array([0, 5.2, 1.4]), wrist=np.zeros(3), knuckle=knuckle[0], heel=knuckle[3])
     base, ln = np.array([1.95, 1.75, .8]), np.array((4.3, 3.3 * short, 2.6 * short))
     ra, rb = np.array((1.35, 1.04, .94)) * fat, np.array((1.1, .92, .60)) * fat
     look = np.array([-.55, .1, .62])                                                                         # the soft side of the thumb
     if isinstance(thumb, str):
         j, pads, g = laid[FINGERS.index(thumb) if thumb in FINGERS else 1 if shape == "point" else 0]
+        bones = [(q[k], q[k + 1], r[k]) for q, _, r in laid for k in range(3) if thumb not in FINGERS or k < 2]
         if thumb in FINGERS:                                                                                 # tip to tip
             goal, look = j[3] - (j[3] - j[2]) * .15 + pads[2] * (g[3] + rb[2]) * .82, -pads[2]
+        elif thumb == "round":                                                                               # from the other side
+            c, along = grip + unit(knuckle[0] - knuckle[3]) * 2.1, unit(knuckle[0] - knuckle[3])
+            end = math.atan2(j[3][2] - c[2], j[3][1] - c[1])
+            t = max(end + .75, 1.75) if end > -1 else 1.9
+            look, over = -np.array([0, math.cos(t), math.sin(t)]), end > 1.3 or end < -1
+            goal = c - look * (hold + rb[2] * .85 + over * g[2] * 1.7)
+            bones.append((grip - along * 5, grip + along * 5, hold))
         else:                                                                                                # across the folded fingers
             goal, look = (j[1] + j[2]) / 2 - pads[1] * (g[1] + rb[2]) * .92 + [-.7, 0, 0], pads[1]
-        bones = [(q[k], q[k + 1], r[k]) for q, _, r in laid for k in range(3) if thumb == "over" or k < 2]
         thumb = _solve(goal, base, ln, np.array((ra[0] * .8, ra[1], rb[2])), bones)
     out, fwd = rad(thumb[0]) - np.cumsum([0, rad(thumb[2]), rad(thumb[3])]), rad(thumb[1])
     ds = [np.array([math.sin(o) * math.cos(fwd), math.cos(o) * math.cos(fwd), math.sin(fwd)]) for o in out]
@@ -173,19 +186,20 @@ def _solve(goal, base, lengths, radii, bones):
     return min(found)[1]
 
 
-def grasp(H, at, axis, arm, palm=-1, slant=14., s=1.):
-    """A closed hand ("hold") laid round something thin, such as a finger, a branch, a rope or a stick.
+def grasp(H, at, axis, arm, palm=-1, roll=0., s=1.):
+    """A closed hand, `hand("hold", hold=radius / s)`, laid round something thin: a finger, a branch, a rope, a stick, a pen.
 
-    `at` is a point on the axis of the thing and `axis` its direction; the forearm comes from the direction `arm`. palm=-1
-    shows the back of the hand, 1 the palm side. `s` scales the hand: .42 for an infant's beside a grown one.
+    `at` is a point on the middle line of the thing and `axis` its direction; the forearm comes from the direction `arm`. palm=-1
+    shows the back of the hand, 1 the palm. `roll` turns it round the thing. `s` scales it: .44 is an infant's beside a grown hand.
     """
-    axis = unit(axis)
-    up = -unit(np.asarray(arm, float) - axis * (np.asarray(arm, float) @ axis))
-    f = np.cross(axis, up)
-    if f[2] * palm < 0:
-        axis, f = -axis, -f
-    thumb = np.sign(H.points["thumb"][0] - H.points["little"][0]) or 1
-    M = around(f, slant * thumb) @ frame(up, f)
+    X, arm = unit(axis), np.asarray(arm, float)
+    Y = -unit(arm - X * (arm @ X))
+    if np.cross(X, Y)[2] * palm < 0:
+        X = -X
+    M = np.stack([X, Y, np.cross(X, Y)], 1)
+    x, z = unit(H.points["knuckle"] - H.points["heel"]), np.array([0, 0, 1.])                                 # the line of the knuckles
+    x = unit(x - z * x[2]) * (1 if x[0] > 0 else -1)
+    M = around(axis, roll) @ M @ np.stack([x, np.cross(z, x), z])
     return H.moved(M, np.asarray(at, float) - M @ H.points["grip"] * s, s)
 
 
@@ -217,6 +231,7 @@ def head(hair="knot", smile=.35, young=0., old=0., neck=True):
     ny, nz = -3.15 * f + .1 * y, 9.35 - 1.35 * y + .2 * o
     C((0, 1.6 - .8 * y, 7.35 - .55 * y), (0, ny + .5, nz - .15), .58 - .06 * y, .76 - .1 * y, k=1.1 + .7 * y)  # nose
     B((0, ny, nz), (.92, .78, .92), k=.8)
+    F.points.update(nose=(0, ny, nz + .8), mouth=(0, -6.4 * f, 8.6 - .6 * y))
     m = -.6 * y                                                                                                # how far the mouth sits back
     for x in (-1, 1):
         B((x * 1.16, ny - .45, nz - .85), (.68, .60, .92), k=.55)

@@ -23,10 +23,10 @@ from __future__ import annotations
 import math
 import os
 import zlib
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "..", "fonts", "IMFellEnglish-Italic.woff")
@@ -244,6 +244,58 @@ class Plate:
         rad = rad + np.linspace(0, self.r(2, 6) * self.R.choice([-1, 1]), n)   # the pen drifts: the ends miss
         P = np.stack([cx + rad * np.cos(a), cy + rad * np.sin(a)], 1)
         self.stroke(P, w, taper=.05, wob=.5, dry=dry, smooth_path=False, press=.45)
+
+    # ------------------------------------------------------------ helpers for ink
+
+    def ribbon(self, pts, w, v=255):
+        """A line whose thickness is given point by point (or once): how a burin swells and lifts. It may cross itself."""
+        P = np.asarray(pts, float)
+        w = np.broadcast_to(np.asarray(w, float), (len(P),))
+        N, i = normals(P), 0
+        while i < len(P) - 1:
+            j = min(i + 12, len(P))
+            if np.max(w[i:j]) > .45:
+                h = np.maximum(w[i:j, None], .3) / 2
+                self._poly(np.vstack([P[i:j] + N[i:j] * h, (P[i:j] - N[i:j] * h)[::-1]]), v)
+            i += 10
+
+    def thread(self, pts, w=8, gap=4, color=None, smooth_path=True):
+        """A line that stays readable on top of an engraving, because a margin of bare paper keeps it free.
+
+        Good for the one thing that runs through a whole plate or a series. Returns its points.
+        """
+        P = catmull(pts, 3) if smooth_path else np.asarray(pts, float)
+        n = len(P)
+        P = P + normals(P) * (.8 * self.wave(n, 30))[:, None]
+        ww = w * (1 + .13 * self.wave(n, 40) + .05 * self.wave(n, 6))
+        self.ribbon(P, ww + 2 * gap, 0)
+        with self.colored(color) if color else nullcontext():
+            self.ribbon(P, ww)
+            for i in (0, -1):
+                self._poly(ellipse(*P[i], ww[i] / 2, ww[i] / 2, 0, 16))
+        return P
+
+    @contextmanager
+    def inside(self, x0, y0, x1, y1):
+        """Ink drawn here stays inside the box (pixels): one drawing cropped exactly at its seam."""
+        keep = self.ink.copy()
+        yield self
+        box = tuple(int(v * SS) for v in (x0, y0, x1, y1))
+        keep.paste(self.ink.crop(box), box[:2])
+        self.ink.paste(keep)
+
+    @contextmanager
+    def colored(self, color):
+        """Ink drawn here prints in `color`: a blue pen, red chalk, the second block of a two-colour print."""
+        outer, self.ink = self.ink, Image.new("L", self.ink.size, 0)
+        self.d = ImageDraw.Draw(self.ink)
+        try:
+            yield self
+        finally:
+            m = self.ink.resize((self.w, self.h), Image.BOX).point(lambda v: 255 if v > 4 else 0)
+            self.inks.paste(color, mask=m)
+            self.ink = ImageChops.lighter(outer, self.ink)
+            self.d = ImageDraw.Draw(self.ink)
 
     def ruled(self, a, b, w=2.2, over=7, dry=0.0):
         """A line drawn against a ruler: straight, but it runs past its marks."""
@@ -627,6 +679,12 @@ class Plate:
         for i in range(0, len(Q) - 1, 3):
             d.line([(a * s, b * s) for a, b in Q[i:i + 4]], fill=255, width=max(1, round(float(w[i]) * s)))
         return x
+
+    def pencil(self, paths, w=1.5, color=SEPIA, alpha=.6):
+        """Soft lead on the paper itself, under all ink: construction lines, a first attempt, a note to oneself."""
+        P = [catmull(q, 4) if len(q) < 12 else np.asarray(q, float) for q in paths]
+        self._tint(lambda d, s: [d.line([(x * s, y * s) for x, y in q[i:i + 9]], fill=int(self.r(120, 255)), width=max(1, round(w * s * self.r(.6, 1.2))))
+                                 for q in P for i in range(0, len(q) - 1, 8)], color, alpha, .5)
 
     def tint_line(self, a, b, color=(168, 88, 80), w=1.5, alpha=.6):
         """One coloured rule printed on the paper: a ledger margin, a baseline, an axis."""
