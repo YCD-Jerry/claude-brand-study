@@ -81,10 +81,10 @@ def footprint(x, y, length=200, angle=0, side="right"):
     return [np.stack([x + (P[:, 0] * k * c - P[:, 1] * s) * length, y + (P[:, 0] * k * s + P[:, 1] * c) * length], 1) for P in (sole, *toes)]
 
 
-def spray(p, F, x, y, size, turn=0, nod=0, lean=0, color=OCHRE_RED, reach=.16, alpha=.9, grain=1., inside=None):
+def spray(p, F, x, y, size, turn=0, nod=0, lean=0, color=OCHRE_RED, reach=.16, alpha=.9, grain=1.):
     """The shape left bare in blown pigment, as in a cave: put a hand on the wall, blow ochre round it, take it away.
 
-    `inside` is the box in pixels, such as the one that `tile` returns, that the pigment must not leave.
+    The pigment reaches far: draw it `with p.inside(*box):`, the box that `tile` returned.
     """
     G, _ = place(p, F, x, y, size, turn, nod, lean)
     far = size * reach
@@ -97,10 +97,7 @@ def spray(p, F, x, y, size, turn=0, nod=0, lean=0, color=OCHRE_RED, reach=.16, a
     cloud = near * (.55 + .9 * p.field(W, H, far * .8)) * (.75 + .5 * p.field(W, H, 24))
     fine = p.R.random((H, W), np.float32) * .6 + p.field(W, H, 2.2) * .4
     a = np.clip(cloud * 1.5 - .12 - (fine - .5) * .95 * grain, 0, 1) * np.clip(1.15 - edge * 1.5, 0, 1)
-    a = np.array(Image.fromarray((a * 255 * alpha).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.7)))
-    x0, y0, x1, y1 = (int(v) for v in inside or box)                                # keep it on its own sheet
-    a[:max(0, y0 - box[1])], a[max(0, y1 - box[1]):], a[:, :max(0, x0 - box[0])], a[:, max(0, x1 - box[0]):] = 0, 0, 0, 0
-    p.ground.paste(color, box[:2], Image.fromarray(a))
+    p.ground.paste(color, box[:2], Image.fromarray((a * 255 * alpha).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.7)))
     return G
 
 

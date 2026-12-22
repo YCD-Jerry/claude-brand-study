@@ -32,18 +32,22 @@ HANDS = {
 FINGERS = "index", "middle", "ring", "little"
 
 
-def hand(shape="open", side="right", young=0., old=0., hold=.9, curl=None, spread=None, thumb=None, wrist=(0, 0), arm=12.):
+def hand(shape="open", side="right", young=0., old=0., hold=None, curl=None, spread=None, thumb=None, wrist=(0, 0), arm=12., sleeve=None):
     """A hand, palm to the viewer and fingers up; the origin is the wrist. turn=180 shows its back, turn=90 its edge.
 
     shape   one of HANDS; `curl`, `spread` and `thumb` replace parts of it
     young   a small child's: short round fingers, dimples for knuckles. Scale it by about .45 beside a grown hand
     old     thick joints, tendons, veins, more creases
-    hold    for the shape "hold": the radius of the thing it closes round, .3 a pencil, 1.2 a broomstick. See `grasp`
-    wrist   how far the hand is bent towards its palm and swayed towards its thumb, in degrees
+    hold    the radius of the thing between the fingers: for "hold" .3 a pencil, 1.2 a broomstick, see `grasp`; for "pinch" 0 a needle
+    wrist   (back, out) in degrees: how far the hand is bent back and swayed towards the little finger; below 0 it bends towards
+            its palm and its thumb. What moves in the picture is the forearm: the hand itself stays where it is
     arm     length of the forearm that is shown; make it long enough to leave the picture, or fade it
+    sleeve  how far from the wrist a linen sleeve begins, with its cuff: 3 worn long, 14 rolled up for work
 
-    points: the finger names and "thumb" (tips), "grip" (the middle of what a closed hand holds), "palm".
+    points: the finger names and "thumb" (tips), "grip" (the middle of what it holds, or pinches), "palm", "wrist", "knuckle", "heel".
+    Set it on something with `put(H, at, up, face, by="grip")`.
     """
+    hold = (.9 if shape == "hold" else 0.) if hold is None else hold
     c0, s0, t0 = HANDS[shape]
     curl, spread, thumb = curl or c0, spread or s0, thumb or t0
     H = Form(1.5, tall=19.)
@@ -57,11 +61,18 @@ def hand(shape="open", side="right", young=0., old=0., hold=.9, curl=None, sprea
     H.ball((-2.35, 3.7, .6), (1.3, 3.1, 1.3), axis=(-.1, 1, 0), s0=3.7, l0=-2.35, k=1.6)
     H.ball((-.12, 8.6, .35), (3.65, 1.45, .95), s0=8.6, k=1.3)                                               # pads and webs
     H.ball((.1, 5.4, 2.45), (1.45, 2.2, 1.2), axis=(.22, 1, 0), k=1.5, cut=True)                             # the hollow
-    bent = around((0, 0, 1), -wrist[1]) @ around((1, 0, 0), wrist[0])
+    bent, thick = around((0, 0, 1), -wrist[1]) @ around((1, 0, 0), wrist[0]), 1.62 * (1 + .1 * young)
+    e, below = min(arm, 25.), lambda *q: bent @ np.array(q, float)                                           # the elbow is 25 away
     for x in (1.2, -1.15):                                                                                   # wrist, forearm
-        H.bone((x, 0, -.05), (x, 1.4, -.05), 1.62 * (1 + .1 * young), l0=x, k=1.8, flat=.86, frame=False)
-        H.bone(bent @ np.array([x * 1.25, -arm, 0]), (x, 0, -.05), (1.62 + .055 * arm) * fat, 1.62 * (1 + .1 * young),
-               s0=-arm, l0=x, k=1.8, flat=.86, face=bent @ np.array([0, 0, 1.]), side=bent @ np.array([1., 0, 0]))
+        turned = dict(l0=x, k=1.8, side=below(1, 0, 0))
+        H.bone((x, 0, -.05), (x, 1.4, -.05), thick, l0=x, k=1.8, flat=.86, frame=False)
+        H.bone(below(x * 1.25, -e, 0), (x, 0, -.05), thick + .055 * e, thick, s0=-e, flat=.86, face=below(0, 0, 1), **turned)
+        if arm > e:
+            H.bone(below(x * 1.25, -arm, 0), below(x * 1.25, -e, 0), thick + .055 * e + .01 * (arm - e), thick + .055 * e, s0=-arm, flat=.86,
+                   face=below(0, 0, 1), **turned)
+        if arm > 9:                                                                                          # it swells, then thins to the elbow
+            H.ball(below(x * 1.15, -min(15.5, arm), .15), (thick * 1.45, 8.5, thick * 1.36), axis=below(0, 1, 0), face=below(0, 0, 1),
+                   s0=-min(15.5, arm), **turned)
     for (x, y, z), a in zip(knuckle, root):                                                                  # the back
         if young < .5:                                                                                       # knuckles, tendons
             H.ball((x, y - .1, z - .62), (.78, .95, .62), s0=y - .1, l0=x, k=.7)
@@ -73,7 +84,7 @@ def hand(shape="open", side="right", young=0., old=0., hold=.9, curl=None, sprea
         for q in (((-2.4, 6.4), (-1.9, 5.0), (-.9, 3.9), (-.8, 1.6)), ((1.6, 6.6), (1.5, 5.2), (.4, 4.2), (-.9, 3.9)), ((-.3, 6.3), (.3, 5.3), (.4, 4.2))):
             for (x0, y0), (x1, y1) in zip(q[:-1], q[1:]):
                 H.bone((x0, y0, -1.12), (x1, y1, -1.12), .17 * old + .06, k=.32, s0=y0, l0=x0, along=(0, 1, 0), frame=False)
-    laid = []
+    laid, pinched = [], None
     for i, name in enumerate(FINGERS):
         lengths = np.array(((4.35, 2.65, 1.95), (4.75, 3.0, 2.05), (4.4, 2.85, 2.05), (3.45, 2.15, 1.85))[i]) * short
         girth = np.array(((.98, .85, .77, .66), (1., .87, .79, .68), (.95, .83, .75, .65), (.84, .72, .66, .57))[i]) * fat
@@ -99,7 +110,8 @@ def hand(shape="open", side="right", young=0., old=0., hold=.9, curl=None, sprea
         j, pads, g = laid[FINGERS.index(thumb) if thumb in FINGERS else 1 if shape == "point" else 0]
         bones = [(q[k], q[k + 1], r[k]) for q, _, r in laid for k in range(3) if thumb not in FINGERS or k < 2]
         if thumb in FINGERS:                                                                                 # tip to tip
-            goal, look = j[3] - (j[3] - j[2]) * .15 + pads[2] * (g[3] + rb[2]) * .82, -pads[2]
+            goal, look = j[3] - (j[3] - j[2]) * .15 + pads[2] * ((g[3] + rb[2]) * .82 + 2 * hold), -pads[2]
+            pinched = j[3] - (j[3] - j[2]) * .15, g[3]
         elif thumb == "round":                                                                               # from the other side
             c, along = grip + unit(knuckle[0] - knuckle[3]) * 2.1, unit(knuckle[0] - knuckle[3])
             end = math.atan2(j[3][2] - c[2], j[3][1] - c[1])
@@ -116,6 +128,9 @@ def hand(shape="open", side="right", young=0., old=0., hold=.9, curl=None, sprea
     T, joints = _digit(base, ds, pads, ln, ra, rb, 1., None, 1.75, 3.2, old, thumb=True)
     H.limb(T, 1.5)
     H.points["thumb"] = joints[-1]
+    if pinched:
+        gap = joints[-1] - pinched[0]
+        H.points["grip"] = pinched[0] + unit(gap) * (pinched[1] + np.linalg.norm(gap) - rb[2]) / 2
     core = Form(1.5)                                                                                         # the lines of the palm
     core.solids = H.solids
     for pts, w in ((((3.35, 6.75), (1.9, 6.35), (.9, 5.2), (.55, 3.6), (.75, 1.9), (1.15, .9)), 2.2),
@@ -124,7 +139,27 @@ def hand(shape="open", side="right", young=0., old=0., hold=.9, curl=None, sprea
                    (((-2.5, .35), (-1, .12), (.6, .1), (2.3, .4)), 1.6), (((-2.4, -.35), (-1, -.55), (.7, -.55), (2.3, -.3)), 1.3)):
         q = catmull(pts, .3)
         H.mark(core.drape(np.column_stack([q, np.full(len(q), 4.)]), (0, 0, -1)), w)
+    if sleeve is not None and arm > sleeve + 3:
+        H.limb(_sleeve(bent, sleeve, arm, 1.5 + thick + .055 * min(sleeve, 25.)), 0)
     return H if side == "right" else H.mirrored()
+
+
+def _sleeve(bent, start, arm, wide):
+    """Linen round the forearm: a turned-up cuff, small pleats behind it, then a few long folds."""
+    d, u, v = (bent @ np.array(q, float) for q in ((0, -1, 0), (1, 0, 0), (0, 0, 1)))
+    S, wide = Form(.45, along=d + .4 * u, side=v, dark=.07), wide + .35
+    S.bone(d * start, d * arm, wide, wide + .045 * (arm - start), flat=.94, face=v, k=.4)
+    S.bone(d * (start + .8), d * (start + 2.6), wide + .5, wide + .48, flat=.94, face=v, k=.3, frame=False)
+    S.ball(d * (start - 6), (12, 6, 12), axis=d, edge=.35, k=.35, cut=True)                                  # cut straight, and open
+    S.ball(d * (start - 1), (wide - .35, 2.6, wide - .5), axis=d, face=v, k=.3, cut=True)
+
+    def folds(x, y, z):
+        t = x * d[0] + y * d[1] + z * d[2] - start - 3
+        a = np.arctan2(x * v[0] + y * v[1] + z * v[2], x * u[0] + y * u[1] + z * u[2])
+        long = np.abs(np.sin(a * 1.5 + t * .2 + .9 * np.sin(t * .17 + a))) ** .7 * np.clip(t / 5, 0, 1)
+        pleat = np.abs(np.sin(a * 5 + .5 * np.sin(t * .8))) ** .8 * np.exp(-np.maximum(t, 0) / 4)
+        return np.where(t > 0, .6 * long + .3 * pleat, .05 * (1 + np.sin(a * 7 + t)))
+    return S.folded(folds, .95)
 
 
 def _digit(p, ds, pads, lengths, ra, rb, thin, side0, s0, l0, old, thumb=False):
@@ -187,10 +222,11 @@ def _solve(goal, base, lengths, radii, bones):
 
 
 def grasp(H, at, axis, arm, palm=-1, roll=0., s=1.):
-    """A closed hand, `hand("hold", hold=radius / s)`, laid round something thin: a finger, a branch, a rope, a stick, a pen.
+    """A closed hand, `hand("hold", hold=radius / s)`, laid round something thin: a finger, a branch, a rope, a stick. (A pen: `put`.)
 
-    `at` is a point on the middle line of the thing and `axis` its direction; the forearm comes from the direction `arm`. palm=-1
-    shows the back of the hand, 1 the palm. `roll` turns it round the thing. `s` scales it: .44 is an infant's beside a grown hand.
+    `at` is a point on the middle line of the thing and `axis` its direction. The forearm comes from the direction `arm`, square to
+    the thing; let it slant with the hand's `wrist`. palm=-1 shows the back of the hand, 1 the palm. `roll` turns it round the thing.
+    `s` scales it: .44 is an infant's beside a grown hand.
     """
     X, arm = unit(axis), np.asarray(arm, float)
     Y = -unit(arm - X * (arm @ X))
@@ -270,10 +306,11 @@ def bird(wings=0., dark=.12):
 
 # ------------------------------------------------------------------ heads
 
-def head(hair="knot", smile=.35, young=0., old=0., neck=True):
-    """A calm head, 22 high from chin to crown; the origin lies between the eyes, which are closed.
+def head(hair="knot", smile=.35, young=0., old=0., neck=True, dark=None):
+    """A calm head, 22 high from chin to crown; the origin lies between the eyes, which are closed. On clothed shoulders: `bust`.
 
-    hair    "knot", "short" or None. smile: 0 still, .35 at peace, 1 glad, below 0 heavy
+    hair    "knot", "short" or None. dark: its colour, .2 brown, .45 black, .05 grey, below 0 white
+    smile   0 still, .35 at peace, 1 glad, below 0 heavy
     young   1 is a child of about two: large skull, low eyes, round cheeks, small nose and chin
     neck    False leaves it off, for a head that is set on a `person`
     """
@@ -332,24 +369,25 @@ def head(hair="knot", smile=.35, young=0., old=0., neck=True):
             for a in (.5, -.05, -.65):
                 drop([(x * 5.3, -.25 + a * .5), (x * 5.9, -.1 + a * 1.1), (x * 6.5, .1 + a * 1.9)], 1.2 + .5 * o, taper=.9)
             drop([(x * 1.7, -1.7), (x * 2.7, -2.25), (x * 3.8, -2.1), (x * 4.6, -1.55)], 1.2 + .5 * o, taper=.9)
-            drop([(x * .55, 2.6), (x * .75, 3.4), (x * .6, 4.0)], 1.3, taper=.9)
+            drop([(x * .55, 2.6), (x * .72, 3.1 + .2 * x), (x * .62, 3.6 + .3 * x)], 1.0, taper=.9)
     if o > .2:
         for h, w in ((4.6, 4.3), (5.7, 4.6), (6.7, 3.9)):
             drop([(-w, h - .3), (-w * .5, h + .1), (0, h - .12), (w * .5, h + .12), (w, h - .28)], 1.1 + .6 * o, taper=.9, dry=.2)
     lips = [(-2.45, -6.35 + smile * .8), (-1.5, -6.42), (-.5, -6.34), (0, -6.5), (.5, -6.34), (1.5, -6.42), (2.45, -6.35 + smile * .8)]
     drop([(a * (1 - .2 * y), b * f) for a, b in lips], 2.8 - .3 * y, taper=.5)
     if hair:
-        F.limb(_hair(hair, young, old), 0)
+        F.limb(_hair(hair, young, old, .2 - .15 * old if dark is None else dark), 0)
     return F
 
 
-def _hair(kind, young, old):
+def _hair(kind, young, old, dark):
     """Hair that grows out of the skin along a ragged line and runs to the knot, or the crown, at the back."""
-    H, c = Form(.7, dark=.2 - .28 * old), np.array([0, 3.0 + .55 * young, -1.6])
+    H, c = Form(.7, dark=dark), np.array([0, 3.0 + .55 * young, -1.6])
     H.ball(c, (7.12 + .35 * young, 7.72 + .4 * young, 8.82))
     K = np.array([0, 8.4, -9.6])
     if kind == "knot":
-        H.ball(K + [0, .6, -.9], (2.7, 2.4, 2.5), k=.8)
+        r = 1 - .2 * old                                                                                   # it gets thinner with the years
+        H.ball(K + [0, .6 * r, -.9 * r], (2.7 * r, 2.4 * r, 2.5 * r), k=.8)
     a, thick = unit(K - c), 1.15 - .3 * young
     e = np.array([1., 0, 0]), np.cross(a, [1., 0, 0]), a
 
@@ -372,6 +410,51 @@ def _hair(kind, young, old):
         return thick * d * d * (3 - 2 * d)
     H.flowing(strands)
     return H.folded(grown, thick)
+
+
+def bust(look=(0, 0, 0), hair="knot", smile=.35, young=0., old=0., coat=.24, dark=None):
+    """A head on shoulders in a plain wrapped robe, to be drawn large; the origin lies between the eyes as long as `look` is 0.
+
+    look    (turn, nod, lean) of the head on its neck: nod=25 looks at what the hands hold, lean=12 listens
+    Shoulders at (-+15, -24), 46 cm down to the edge, so let the picture crop it. Set size for the head: 22 cm.
+    points: "mouth", "nose", "ear left", "ear right" (of the picture), "chest". For hands add `put(...)` in one `Form` with it
+    """
+    S, M, hinge = Form(1., tall=22.), pose(*look), np.array([0, -9., -4.5])
+    H = head(hair, smile, young, old, neck=False, dark=dark)
+    H.points.update({"ear left": (-7.6, -.6, -1.1), "ear right": (7.6, -.6, -1.1)})
+    H = H.moved(M, hinge - M @ hinge)
+    S.limb(H, 0)
+    S.points.update(H.points, chest=(0, -34, 8))
+    skin, r = Form(3, along=(0, 1, 0), dark=.03), 1 - .3 * young
+    skin.bone(hinge + M @ np.array([0, 4.5, 1.0]), (0, -21, -4.4), 4.5 * r, 4.8 * r, k=2.8)            # neck, its two cords, chest
+    for x in (-1, 1):
+        skin.bone(H.points["ear left" if x < 0 else "ear right"] + np.array([-x * 2.6, -4.6, -1.6]), (x * 1.2, -21.5, 1.4), .8 * r, .8 * r, k=1.9)
+    skin.bone((0, -26, -2.5), (0, -50, -2), 10.7, 11.2, flat=.74)
+    skin.bone((0, -25.5, -4.6), (0, -19, -4.4), 8.0, 5.4, k=4)
+    S.limb(skin, 0)
+    C = Form(3, along=(0, 1, 0), dark=coat)                                                            # the robe
+    C.bone((0, -26, -2.5), (0, -50, -2), 11.6, 12.3, flat=.74)
+    C.bone((0, -25.5, -4.6), (0, -17.5, -4.8), 8.9, 6.4, k=4)
+    for x in (-1, 1):
+        C.bone((x * 4, -19, -3.1), (x * 14.5, -23, -2.5), 4.6, 4.8, k=6)
+        C.bone((x * 15, -23.5, -2.5), (x * 19.5, -50, -3), 4.9, 4.9, k=3)
+    C.folded(*cloth(6, .8, -24, -60, seed=.8))
+    hems = []
+    for side, way in ((-1, ((168, -12), (120, -13), (88, -15), (60, -18.5), (34, -23.5), (10, -28.5), (0, -30.5))),
+                      (1, ((168, -12), (120, -13), (88, -15), (60, -18.5), (34, -23.5), (8, -29.5), (-14, -35), (-34, -41)))):
+        t = np.linspace(0, len(way) - 1, 40)
+        a, y = (np.interp(t, range(len(way)), [q[i] for q in way]) for i in (0, 1))
+        a, y = (np.convolve(np.pad(v, 3, "edge"), np.ones(7) / 7, "valid") for v in (np.radians(a) * side, y))
+        d = np.stack([np.sin(a), 0 * a, np.cos(a)], 1)                                                 # from outside, straight in to the cloth
+        hems.append(C.drape(np.stack([0 * y, y, 0 * y - 3.5], 1) + d * 26, -d) + d * .25)
+    C.bone((0, -31, 7.5), (0, -13, 2.5), .3, 7.4, k=.2, cut=True)                                      # open at the throat
+    S.limb(C, 0)
+    for i, q in enumerate(hems):                                                                       # its left side lies over the right
+        band, n = Form(.4, along=(0, 1, 0), dark=coat - .1), 0.
+        for a, b in zip(q[:-1], q[1:]):
+            n = band.bone(a, b, 1.05, flat=.5 + .1 * i, face=(a + b) / 2 * [1, 0, 1] + [0, 0, 3.5], k=.3, s0=n, frame=False)
+        S.limb(band, 0)
+    return S
 
 
 # ------------------------------------------------------------------ people

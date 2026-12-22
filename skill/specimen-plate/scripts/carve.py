@@ -56,6 +56,15 @@ def frame(up, face=(0, 0, 1)):
     return np.stack([np.cross(u, f), u, f], 1)
 
 
+def put(F, at, up=(0, 1, 0), face=(0, 0, 1), by="grip", s=1.):
+    """A copy of F with its point called `by` at `at`, its fingers or its head along `up` and its front towards `face`.
+
+    A pinching hand is put on a needle by its "grip", an open one under a bowl by its "palm", a bird on a branch by its "feet".
+    """
+    M = frame(up, face)
+    return F.moved(M, np.asarray(at, float) - M @ np.asarray(F.points[by], float) * s, s)
+
+
 def _off(v, u):
     """`v` made square to `u`."""
     v = np.asarray(v, float) - u * (np.asarray(v, float) @ u)
@@ -80,17 +89,17 @@ def _melt(a, b, k):
 
 class Solid:
     """One cone, egg or block, with the direction in which the engraver's lines are counted along it."""
-    __slots__ = "kind c A dims k cut o u v s0 l0 num".split()
+    __slots__ = "kind c A dims k cut o u v s0 l0 own num".split()
 
-    def __init__(self, kind, c, A, dims, k, cut, o, u, v, s0, l0):
-        self.kind, self.c, self.A, self.dims, self.k, self.cut = kind, np.asarray(c, float), np.asarray(A, float), dims, k, cut
+    def __init__(self, kind, c, A, dims, k, cut, o, u, v, s0, l0, own):
+        self.kind, self.c, self.A, self.dims, self.k, self.cut, self.own = kind, np.asarray(c, float), np.asarray(A, float), dims, k, cut, own
         self.o, self.u, self.v, self.s0, self.l0 = np.asarray(o, float), np.asarray(u, float), np.asarray(v, float), s0, l0
         self.num = [float(q) for q in (*self.c, *self.A.ravel(), *dims)]            # plain floats keep the arrays in single precision
 
     def moved(self, M, t, s):
         d = tuple(q * s for q in self.dims[:3]) + tuple(q * (s if self.kind == "box" else 1) for q in self.dims[3:])
         return Solid(self.kind, M @ self.c * s + t, self.A @ M.T, d, self.k * s, self.cut, M @ self.o * s + t, M @ self.u,
-                     M @ self.v, self.s0 * s, self.l0 * s)
+                     M @ self.v, self.s0 * s, self.l0 * s, self.own)
 
     def bound(self):
         """Middle and radius of a ball that holds the solid."""
@@ -160,10 +169,11 @@ class Form:
         self.solids.append(Solid(kind, c, [np.cross(u, n), u, n], dims, self.k if k is None else k, cut, *self._guide(c, u, along, side, s0, l0)))
 
     def _guide(self, o, u, along, side, s0, l0):
-        if along is None and self.along is not None:
+        own = along is not None or self.along is None
+        if not own:
             o, along, side, s0, l0 = (0, 0, 0), self.along, self.side, 0., 0.
         g = u if along is None else unit(along)
-        return o, g, _off(side, g), s0, l0
+        return o, g, _off(side, g), s0, l0, own
 
     def limb(self, form, k=None):
         """Add another form. k=0 for something that only touches: a second hand, a held bird, a coat."""
@@ -283,7 +293,7 @@ class Form:
             f = np.array([0, 0, 1.]) - q.u * q.u[2]                    # the way to the viewer, square to the limb: bends the lines
             f = f / np.linalg.norm(f) if np.linalg.norm(f) > .15 else f * 0
             for i, (a, b, e) in enumerate(ways):
-                g = q.u * a + q.v * b + f * e
+                g = q.u * a + q.v * b + f * (e if e is not None else -.5 if q.own else .34)
                 g0, g1, g2, c = float(g[0]), float(g[1]), float(g[2]), float(q.s0 * a + q.l0 * b - g @ q.o)
                 S[i] += w * (g0 * x + g1 * y + g2 * z + c)
             W += w
@@ -310,9 +320,9 @@ class Form:
 class View:
     """What is seen of a form through a box of the picture: depth, light and shade for every sample."""
 
-    def __init__(self, F, box, q=1., light=LIGHT, reach=.05, tile=112, shade=True):
-        """`q` samples per pixel, `reach` how far occlusion looks, as a share of the form's height."""
-        self.F, self.box, self.q, self.L = F, box, q, unit(light)
+    def __init__(self, F, box, q=1., light=LIGHT, reach=.05, tile=112, shade=True, sharp=9.):
+        """`q` samples per pixel, `reach` how far occlusion looks, as a share of the form's height, `sharp` the edge of cast shadows."""
+        self.F, self.box, self.q, self.L, self.sharp = F, box, q, unit(light), sharp
         self.W, self.H = max(8, int((box[2] - box[0]) * q)), max(8, int((box[3] - box[1]) * q))
         self.size = float(np.linalg.norm((F.hi - F.lo)[:2]))
         self.reach, self.far = self.size * reach, float(np.linalg.norm(F.hi - F.lo)) * .6
@@ -377,7 +387,8 @@ class View:
         n /= np.maximum(np.sqrt((n * n).sum(0)), 1e-6)
         L = [float(v) for v in self.L]
         lam = n[0] * L[0] + n[1] * L[1] + n[2] * L[2]
-        k = np.arange(0, i.size, 2)                                      # shade is soft: every second sample is enough
+        run = (np.diff(i, prepend=-9) != 1) | (i % w == 0)                # shade is soft: every second sample is enough, and both ends of a run
+        k = np.flatnonzero(run | np.append(run[1:], True) | (np.arange(i.size) % 2 == 0))
         X, Y, Z, N = x[k], y[k], z[k], n[:, k]
         F, occ = self.F.near(mx, my, mr + self.reach), np.zeros(k.size, np.float32)
         for j in range(1, 5):
@@ -390,7 +401,7 @@ class View:
             live = np.arange(m.size)
             for _ in range(28):
                 d = F.dist(X[live] + L[0] * t[live], Y[live] + L[1] * t[live], Z[live] + L[2] * t[live])
-                sun[m[live]] = np.minimum(sun[m[live]], np.clip(d * 9 / t[live], 0, 1))
+                sun[m[live]] = np.minimum(sun[m[live]], np.clip(d * self.sharp / t[live], 0, 1))
                 t[live] += np.maximum(d, 3)
                 live = live[(d > .3) & (t[live] < self.far)]
                 if not live.size:
@@ -459,39 +470,52 @@ def _slide(a, d, ax, fill):
 
 # ------------------------------------------------------------------ cutting it
 
-def place(p, F, x, y, size, turn=0, nod=0, lean=0):
+def place(p, F, x, y, size, turn=0, nod=0, lean=0, by=None):
     """The form in picture space, and the box of the plate that holds it (None if it lies outside)."""
-    G = F.moved(np.diag([1., -1, 1]) @ pose(turn, nod, lean), (x, y, 0), size / F.tall)
+    M, at = np.diag([1., -1, 1]) @ pose(turn, nod, lean), np.array([x, y, 0.])
+    if by:                                                             # that point lands on x, y instead of the origin
+        at[:2] -= (M @ np.asarray(F.every(by)[0], float) * size / F.tall)[:2]
+    G = F.moved(M, at, size / F.tall)
     G.seal()
     box = tuple(int(v) for v in (max(0, G.lo[0] - 9), max(0, G.lo[1] - 9), min(p.w, G.hi[0] + 9), min(p.h, G.hi[1] + 9)))
     return G, box if box[2] - box[0] > 4 and box[3] - box[1] > 4 else None
 
 
-def carve(p, F, x, y, size, turn=0, nod=0, lean=0, pitch=6., light=LIGHT, way=(1, .16, .34), across=(1, 1.15, .2), lo=.15, dark=1.,
-          cross=.55, w=2.2, dots=True, white=False, finish=None, tone=None, rim=.35, marks=True, q=None):
+def carve(p, F, x, y, size, turn=0, nod=0, lean=0, pitch=6., light=LIGHT, way=(1, .16, None), across=(1, 1.15, .2), lo=.15, dark=1.,
+          cross=.55, w=2.2, dots=True, white=False, finish=None, tone=None, rim=.35, marks=1., sharp=9., q=None, by=None, paper=None):
     """Print a form on plate p: its origin at x, y (pixels), `size` pixels for its full height, turned by `pose`.
 
+    by      a named point of the form, such as "grip" or "index", that lands on x, y instead of its origin
     pitch   distance between lines: 4 to 5 for small figures, 5 to 6 for a hand or head, 7 and more for a giant one
     light   where the light comes from; (-.5, -.5, .85) is kind to faces, (-.4, -.75, .5) rakes over folds and tendons
-    white   the lines are the light instead of the shade, for CHALK ink on CYANOTYPE or NIGHT
+    white   the lines are the light instead of the shade, for CHALK ink on CYANOTYPE or NIGHT. The shaded half is then only an
+            outline, so turn `light` until it falls on what matters
     finish  f(x, y) -> 1 finished .. 0 bare paper; `fade(a, b)` makes one. Put `sketch` under what is left open
     tone    f(x, y, T) -> T, to darken or clear a place by hand (0 paper .. 1 black)
-    way, across   the two line directions: (along the form, across it, towards the viewer). cross: where the second starts
+    way, across   the two line directions: (along the form, across it, how far the lines bend). cross: the tone at which the second
+            starts, 1 for none. Below 0 the lines arch towards the end of a limb and leave no rings on a fingertip, above 0 they
+            hang like a chain, as on a head or a coat; None takes for each part what suits it
+    marks   strength of creases, lashes and seams, 0 for none. sharp: the edge of cast shadows, 9 as by day, 40 as by a candle
+    paper   a colour. Ink behind the body is hidden anyway; with this, pencil and tints behind it are too
+    q       samples per pixel. .35 is quick, for composing; 1 is for the last print. Left alone it is 820 across the body
 
     Returns the form in pixels, so that G.every("index")[0] is the tip of the index finger on the plate.
     """
-    G, box = place(p, F, x, y, size, turn, nod, lean)
+    G, box = place(p, F, x, y, size, turn, nod, lean, by)
     if box and p.window:                                               # nothing is worked out that `inside` would crop
         x0, y0, x1, y1 = (int(v) for v in p.window)
         box = max(box[0], x0 - 9), max(box[1], y0 - 9), min(box[2], x1 + 9), min(box[3], y1 + 9)
     if not box or box[2] - box[0] < 5 or box[3] - box[1] < 5:
         return G
-    V = View(G, box, q or min(1., 820 / max(box[2] - box[0], box[3] - box[1])), light)
+    p.fine = True
+    V = View(G, box, q or min(1., 820 / max(box[2] - box[0], box[3] - box[1])), light, sharp=sharp)
     if not V.i.size:
         return G
     S = V.lines((way, across, (0, 1, 0)), V.size * .011)
     T = V.tone(rim)
     T = T + S[-1] * (1 - T * .6)
+    if not white:                                                      # the deepest shade stays open: lines, never a black patch
+        T = T - np.maximum(T - .6, 0) * .4
     if tone is not None:
         T = tone(V.x, V.y, T)
     T = np.clip(np.clip(1.02 - T, 0, 1) ** 1.25 if white else T, 0, 1)
@@ -500,35 +524,42 @@ def carve(p, F, x, y, size, turn=0, nod=0, lean=0, pitch=6., light=LIGHT, way=(1
     X, Y = np.meshgrid(np.arange(BW, dtype=np.float32) / SS + box[0], np.arange(BH, dtype=np.float32) / SS + box[1])
     done = None if finish is None else np.clip(finish(X, Y), 0, 1).astype(np.float32)
     warp = (p.field(BW, BH, 150) - .5) * pitch * 1.3
-    A, v1 = _cut(p, S1 + warp, T, U, pitch, lo, dark, done)
-    B, v2 = _cut(p, S2 - warp, (T - cross) / (1 - cross) * .8, U, pitch * 1.06, .1, dark, done)
-    ink = np.maximum(A, B)
-    if dots:                                                           # a dot in the middle of each white lozenge
+    A, v1, g1 = _cut(p, S1 + warp, T, U, pitch, lo, dark, done)
+    ink = A
+    if cross < 1:
+        B, v2, g2 = _cut(p, S2 - warp, (T - cross) / (1 - cross) * .8, U, pitch * 1.06, .1, dark, done, g1)
+        ink = np.maximum(A, B)
+    if dots and cross < 1:                                             # a dot in the middle of each white lozenge
         r = np.clip((T - .42) * .5, 0, .17) * (1 if done is None else done) * (T < cross + .12)
         d = np.hypot(v1 - np.round(v1), v2 - np.round(v2))
         ink = np.maximum(ink, np.where(r > .02, np.clip((r - d) * pitch * SS * .5 + .5, 0, 1), 0))
-    edge = _contour(V, w, V.size * .02)
+    edge = _contour(V, w, min(V.size * .02, 14.))
     if done is not None:                                               # and the outline runs dry before the shading does
-        edge = edge * (done + (p.field(BW, BH, 60) - .5) * .5 > .22)
+        edge = edge * (done + (p.field(BW, BH, 60) - .5) * .5 > .22) * (done > .03)
     ink = np.maximum(ink * shape, edge)
-    b = tuple(v * SS for v in box)
-    cur = np.asarray(p.ink.crop(b))
-    p.ink.paste(Image.fromarray(np.where(shape | (edge > .02), ink * 255, cur).astype(np.uint8)), b[:2])
+    body = Image.fromarray(((shape | (edge > .02)) * 255).astype(np.uint8))
+    p.hide(body, *box[:2])
+    if paper:
+        p.ground.paste(paper, box, body.resize((box[2] - box[0], box[3] - box[1]), Image.BOX))
+    p.ink.paste(Image.fromarray((ink * 255).astype(np.uint8)), (box[0] * SS, box[1] * SS), body)
     if marks:
         if white:                                                      # a crease is a line without light
             lit, p.ink = p.ink, Image.new("L", p.ink.size, 0)
             p.d = ImageDraw.Draw(p.ink)
-        _marks(p, G, V, finish)
+        _marks(p, G, V, finish, float(marks))
         if white:
             p.ink = ImageChops.subtract(lit, p.ink)
             p.d = ImageDraw.Draw(p.ink)
     return G
 
 
-def _cut(p, S, T, U, pitch, lo, dark, done):
-    """Lines at every step of S / pitch, as wide as the tone asks."""
+def _cut(p, S, T, U, pitch, lo, dark, done, under=None):
+    """Lines at every step of S / pitch, as wide as the tone asks. They stop where they would run along the lines `under` them."""
     gy, gx = np.gradient(S)
-    g = np.hypot(gx, gy) * SS                                          # above 1 the lines crowd: every second one stops
+    g = np.hypot(gx, gy)
+    if under is not None:
+        T = T * np.clip(8.5 - 8 * np.abs(gx * under[0] + gy * under[1]) / np.maximum(g * under[2], 1e-9), 0, 1)
+    slope, g = (gx, gy, g), g * SS                                     # above 1 the lines crowd: every second one stops
     L = np.clip(np.ceil(np.log2(np.maximum(g, 1e-3) / 1.55)), 0, 4)
     v = S / pitch / 2 ** L
     idx = np.floor(v).astype(np.int32)
@@ -542,15 +573,15 @@ def _cut(p, S, T, U, pitch, lo, dark, done):
     brk = cell[(k + idx * 31) % 4096] * (1 - f) + cell[(k + 1 + idx * 31) % 4096] * f        # and stops where it likes
     tone = np.clip((T + jit + brk - lo) / (1 - lo), 0, 1) ** .9 * dark
     if done is not None:                                               # each line gives up at its own place
-        tone = tone * np.clip((done + jit * 4 + brk * 1.5 - .5) * 5 + .5, 0, 1)
+        tone = tone * np.clip((done + jit * 4 + brk * 1.5 - .5) * 5 + .5, 0, 1) * (done > .03)
     far = np.clip(g * 2, .2, 1) * np.clip(g * 14 - .3, 0, 1)           # where they lie far apart they stay thin, and no blot at a pole
     half, aa = tone * .86 * far, 2 * np.maximum(g / 2 ** L, .2) / (pitch * SS)
-    return np.where(tone > .03, np.clip((half - np.abs(v - np.floor(v) - .5) * 2) / aa + .5, 0, 1), 0), v
+    return np.where(tone > .03, np.clip((half - np.abs(v - np.floor(v) - .5) * 2) / aa + .5, 0, 1), 0), v, slope
 
 
 def _contour(V, w, gap):
     """Ink where the surface behind drops away: thin or lost on the lit side, heavy on the other."""
-    Z = V._up(V.z, Image.NEAREST)
+    Z = np.where(V.shape(), V.big(V.z.ravel()[V.i]), np.float32(-FAR))
     edge = np.zeros(Z.shape, np.float32)
     lx, ly = -V.L[0], -V.L[1]
     ll = math.hypot(lx, ly) or 1
@@ -563,18 +594,18 @@ def _contour(V, w, gap):
     return edge
 
 
-def _marks(p, G, V, finish):
+def _marks(p, G, V, finish, much=1.):
     """The creases and lashes, wherever they are on the visible side."""
     t = np.linspace(0, 1, 60)
     for P, w, taper, kw in G.every("marks"):
-        w *= 34 ** -.6
+        w *= 34 ** -.6 * much
         if w < .5:
             continue
         C = np.stack([np.interp(t, np.linspace(0, 1, len(P)), P[:, i]) for i in range(3)], 1)
         i, j = ((C[:, 0] - V.box[0]) * V.q).astype(int), ((C[:, 1] - V.box[1]) * V.q).astype(int)
         see = (i >= 0) & (i < V.W) & (j >= 0) & (j < V.H)
         z = V.z[np.clip(j, 0, V.H - 1), np.clip(i, 0, V.W - 1)]
-        see &= (C[:, 2] > z - V.size * .012) & (z > -FAR / 2)
+        see &= (C[:, 2] > z - min(V.size * .012, 8.)) & (z > -FAR / 2)
         if finish is not None:
             see &= np.broadcast_to(finish(C[:, 0], C[:, 1]), len(C)) > .3
         for a, b in _runs(see):
@@ -608,7 +639,7 @@ def one_line(p, bodies, radius=480, pitch=8.4, light=LIGHT, thin=.15, thick=.85,
         G, box = place(p, F, x, y, size, *turned)
         V = View(G, box, min(1., 820 / max(box[2] - box[0], box[3] - box[1])), light)
         T = _put(V.H * V.W, V.i, np.clip(V.tone(rim) + V.lines(((1, 0, 0),), V.size * .011)[-1], 0, 1), 0.).reshape(V.H, V.W)
-        T = np.maximum(V._up(T), _contour(V, 2.6, V.size * .02) * .95)
+        T = np.maximum(V._up(T), _contour(V, 2.6, min(V.size * .02, 14.)) * .95)
         lines = Image.new("L", (T.shape[1], T.shape[0]), 0)             # the creases are only a thicker place in the line
         for P, w, *_ in sorted(G.every("marks"), key=lambda m: m[1]):
             w *= 34 ** -.6 / 4
@@ -650,9 +681,9 @@ def _joined(u, v):
     return np.vstack([(1 - t) ** 3 * u[-1] + 3 * (1 - t) ** 2 * t * (u[-1] + a) + 3 * (1 - t) * t ** 2 * (v[0] - b) + t ** 3 * v[0], v])
 
 
-def silhouette(p, F, x, y, size, turn=0, nod=0, lean=0, smooth=3):
+def silhouette(p, F, x, y, size, turn=0, nod=0, lean=0, smooth=3, by=None):
     """The outlines of the form as polygons in pixels, the largest first. Give them to `cut`, `crayon`, `torn` or `stroke`."""
-    G, box = place(p, F, x, y, size, turn, nod, lean)
+    G, box = place(p, F, x, y, size, turn, nod, lean, by)
     if box is None:
         return []
     q = min(1., 700 / max(box[2] - box[0], box[3] - box[1]))
@@ -684,12 +715,12 @@ def silhouette(p, F, x, y, size, turn=0, nod=0, lean=0, smooth=3):
     return sorted(out, key=len, reverse=True)
 
 
-def sketch(p, F, x, y, size, turn=0, nod=0, lean=0, color=SEPIA, alpha=.62, w=1.5, least=6):
+def sketch(p, F, x, y, size, turn=0, nod=0, lean=0, color=SEPIA, alpha=.62, w=1.5, least=6, by=None):
     """The pencil drawing under the engraving: axes that overshoot, circles at the joints, a second try beside the first.
 
     Draw it before `carve(..., finish=fade(a, b))`, with the same placing, and it shows wherever the work was left open.
     """
-    G, _ = place(p, F, x, y, size, turn, nod, lean)
+    G, _ = place(p, F, x, y, size, turn, nod, lean, by)
     paths = []
     for a, ra, b, rb in G.every("bones"):
         a, b = a[:2], b[:2]

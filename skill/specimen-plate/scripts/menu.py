@@ -74,7 +74,7 @@ def cells():
         sketch(p, H, *at)
         carve(p, H, *at, pitch=4.4, w=1.8, finish=fade((x, y - 330), (x, y - 120)))
     yield "sketch, finish=fade()", IVORY, None, left_open
-    yield "spray(...)", BONE, None, lambda p, x, y: (wall(p, x - CW / 2, y - CH, x + CW / 2, y), spray(p, hand("open", arm=2), x - 8, y - 96, 210, inside=(x - CW / 2, y - CH, x + CW / 2, y)))
+    yield "spray(...)", BONE, None, lambda p, x, y: (wall(p, x - CW / 2, y - CH, x + CW / 2, y), spray(p, hand("open", arm=2), x - 8, y - 96, 210))
     yield "traced(...)", IVORY, None, lambda p, x, y: traced(p, hand("open", young=.7, arm=9), x - 8, y - 88, 210, w=6, shake=3, stop=y - 56)
     yield "footprint(...)", MINT, None, lambda p, x, y: [p.cut(q, SCARLET, cover=False) for q in footprint(x, y - 200, 230, 8)]
     yield "thumbprint(...)", IVORY, None, lambda p, x, y: thumbprint(p, x, y - 200, 230)

@@ -23,7 +23,8 @@ p.lined(*page, lead=62)
 
 H, size, y = hand("open", thumb=(42, 20, 6, 8), arm=30), 34.5 * 19, 800
 x = [(k + .5) * p.w / 3 - 18 for k in range(3)]
-spray(p, H, x[0], y, size, inside=rock)
+with p.inside(*rock):
+    spray(p, H, x[0], y, size)
 carve(p, H, x[1], y, size, pitch=5.6)
 traced(p, H, x[2], y, size, stop=1010)
 thumbprint(p, 1896, 1010, 132, angle=-24)
