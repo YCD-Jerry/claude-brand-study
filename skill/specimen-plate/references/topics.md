@@ -1,76 +1,65 @@
 # From a topic to a plate
 
-There are two roads. Try the first one first.
+No people act in these plates. The human part is what somebody left: in the line, on the thing, on the page. Four roads, in the
+order in which to try them.
 
-- **Somebody.** Behind the topic there is a person who does or suffers something. Show the gesture, or what it left.
-- **Something.** The topic is about a thing or a process. Show the thing as a naturalist or craftsman would have.
+1. **Nature.** What grows, folds, branches, sheds or returns in the way the topic does? Draw that, coloured by hand.
+2. **A sign laid out in specimens.** If the topic is a number, a version, a year or a letter, let leaves, flowers or shells write it.
+3. **A thing that somebody used.** Somebody measured, mended, kept, tried again. Show the thing afterwards, with nobody in the room.
+4. **The measured figure.** Only if the topic is the human being itself. See the end of this file.
 
-## Somebody
+## Nature
 
-1. "Behind this topic there is somebody who ..." Three endings, three different people. Write them down before you choose. The
-   first is usually the idea everyone has.
-2. Take the present day away. What would the body do about it in any century?
-3. The quiet moment: before the rope goes tight, after the door has closed.
-4. The exact mark: one flat thing that belongs to the scene and carries the modern half.
-
-| topic | somebody who ... | picture | exact mark |
+| topic | sentence | plate | exact mark |
 |---|---|---|---|
-| evaluation, benchmarks, progress | lays a hand flat on a child's head, once a year | the head, the hand, the door post | the newest notch |
-| backup, insurance, prevention | holds a hand under the spoon at every meal | a full spoon, and below it an open palm with the spoon's shadow | the spoonful, cut from the next sheet |
-| distillation, apprenticeship | showed it once and let go | a large hand in red chalk, a small one sews on | the first stitch, no better than the others |
-| agents, autonomy | has let go, and the child does not know it yet | a small figure walks, two large hands still open behind it | the gap, exactly one step long |
-| prompting, asking | shows with both hands how big it was | two hands in the air, the palms facing | the bar between them, the only true length |
-| interpretability | lays an ear on a back | one head bent to a broad back | the dot where the heart is |
-| hallucination, false memory | follows the river with a finger, past the edge of the map | the finger, the line running on over bare table | the short bar where the river really ends |
-| long context | carries the first word to the very end | someone walks across all sheets with a thread | the knot at its beginning, still in the hand |
-| on-call, reliability | stays awake so that the others can sleep | a back, a sleeping child on the shoulder | one lit window among many |
-| open source, teaching | gives a thing away and still has it | one candle lights another | two equal flames |
-| guidance, alignment | points, while the other holds on | an old hand, an infant's round its finger | the disc neither has reached |
-| support, accessibility | carries for a while | two tracks, the small one stops and starts again | the small prints, all alike |
-| identity, authorship | wanted to leave a hand somewhere | stencil, engraving, crayon outline | a thumbprint |
-| versions, memory | was two and is eighty | two faces, one unbroken line | the distance of the line, always the same |
-| data, habit, scale | took away less than a grain | stone steps, hollowed | the mason's string along the old edge |
-| privacy, secrets | closes the hands over something | two hands shut round a light | the thin bar of light between the fingers |
-| handover, succession | lets go at the right moment | two hands of different age on one staff | the length of staff between them |
-| waiting, latency | sits and has nothing to do but that | a seated figure at the side of a very wide field | a strip of sun, moved, moved, moved |
-| listening, research | bends down to hear | a tall figure stooped to a small one | the dot between the two mouths |
-| review, feedback | feels the flaw with a thumb | a thumb on the rim of a bowl | the one notch |
-| craft, practice | did it ten thousand times | a handle worn to one hand | the outline it had when new |
-| shutdown, loss, archive | still lays the place | a table edge, bowls, one missing | a flat disc where it stood |
-| welcome, onboarding | leaves a gap in the row | backs in a row, shoulder to shoulder | the gap, cut from colour |
-| safety | sleeps because someone holds the line | a sleeping face, large | the line, taut, leaving the picture |
-| collaboration | pulls the same rope and never sees the other | a hand at each edge, one rope over the seam | the knot in the middle |
-| failure, repair | mends the bowl | a cracked bowl in two hands | the crack, filled in flat gold |
-| launch, letting go | opens the hands | hands, still cupped, and a bird above them | the bird, cut from paper |
-| search, exploration | goes out with one lamp | a tiny figure in a night field | the disc of light, no larger than the feet |
-| translation | says one word to another ear | two profiles, face to face, one thread between | the seam, where the thread changes ink |
-| attention | has stopped hearing everything else | a bent head | the one thing under it |
+| growth, training | nothing, then all at once | one bean dug up six times | the day it broke the ground |
+| distillation | the seed holds the tree | an oak leaf, an acorn beside it, the same veins | two bars, one length |
+| agents, autonomy | it lets go and still knows how to fly | maple keys, falling and turning | the point where each let go |
+| memory, versions | every year is still in there | tree rings, a shell in section | one ring, coloured |
+| open source | gives itself away and is no smaller | a dandelion, half blown | one seed, cut from paper |
+| safety, guidance | tied, so that it can climb | a bean on a stake, the knot loose | the stake |
+| hallucination | very like a leaf | a twig with leaf insects on it | the one that is a leaf |
+| interpretability | open it and look | a flower in section, its parts laid out in order | a dot where the seed is |
+| failure, repair | grew round the wound | bark closing over a cut branch | the old edge of the cut |
+| collaboration | neither stands without the other | two vines wound round each other | the place where they cross |
+| data, scale | the same leaf, never twice | rows of one leaf, pressed | the one that differs |
+| deprecation, ending | let go in its season | one branch, bare, a few leaves under it | the last one still on |
+| attention | turned to the light, all of it | a field of heads, one turned | the sun, flat |
 
-### When the topic is a feeling
+## A sign laid out in specimens
 
-Do not draw the feeling. Draw what somebody does with it, on an ordinary day, when nobody is looking.
+The covers of Claude Sonnet 5, Fable 5 and Opus 5 do it: an empty page, and in the middle a numeral of leaves, of butterflies, of eggs. What makes it
+work, and what to do with it here:
 
-| feeling | somebody who ... | picture | exact mark |
+- The path of the numeral is clear and exact; no piece on it repeats. Large pieces make the strokes, small ones the bends and joints.
+- Choose the specimens for the topic: seeds for a beginning, shells for the sea, tools for a workshop, not simply something pretty.
+- Do not repeat those covers. Let the seam run through the sign, leave the pencil line under it, let one piece lie beside it, left over.
+- `digit`, `leaf_on`, `flower`, `sprig`; example `eight`. Any line works in place of a digit: a letter, a curve from the user's own data, a coastline.
+
+## A thing that somebody used
+
+"Afterwards, one can see that somebody ..." Finish it three times. Then draw only the thing.
+
+| topic | one can see that somebody ... | plate | exact mark |
 |---|---|---|---|
-| homesickness | holds the sea to one ear | an old head bent to a shell, the seam through it | one roof on the far shore |
-| grief | still sets out two cups | a hand, a cup, and where the other always stood | the ring it left on the table |
-| hope | keeps the best seed back in a lean year | a fist, not quite closed | the one grain that shows |
-| love that has lasted | sits where the draught comes in | two backs on one bench, leaning a little | the strip of sun they share |
-| courage | has only one lamp, and goes | a very small figure at the edge of a night field | the light, no larger than two steps |
-| loneliness | lights the window all the same | one seated figure, a great many dark squares | the lit one |
-| gratitude | turns round once more at the bend | a small figure, looking back | the open door, still warm |
-| joy | throws it up and does not look where it lands | two open hands at the lower edge | the thing in the air |
+| evaluation, progress | was measured here once a year | a door post with knife notches (`notches`) | the newest one |
+| backup, redundancy | had a second one cut, in case | two keys on a string, one worn (`keys`) | the metal that is gone |
+| failure, incidents | sat down and put it together again | a mended bowl (`mended`) | the joints, in flat gold |
+| teaching, distillation | learned it that afternoon | rows of stitches, the first ones crooked (`stitches`) | the pattern |
+| iteration, reasoning | tried again, and again | a page of circles, some crossed out (`again`) | the centre |
+| on-call, care | sat up until it was light | one candle at five hours (`vigil`) | the flames, all alike |
+| belonging, distance | has kept it for sixty years | a shell from the coast (`shell`) | one roof on the far shore |
+| habit, many users | went up here, ten thousand times | hollowed steps (`worn`) | the mason's string |
+| company, support | was carried for a while | footprints that stop and begin again (`carried`) | the small ones |
+| privacy | did not want it read | a letter folded into its own lock | the seal |
+| long context | did not want to lose the place | a very long scroll, a thread laid in it | the thread |
+| prompting | asked, and then asked better | one question written three times, twice struck out | the line that stayed |
+| craft | held it here | a handle worn to one hand | the outline it had when new |
+| onboarding | made room | a row of cups on hooks, one hook free | the hook |
+| review | found the place | a proof sheet with marks in the margin | the one that was accepted |
+| collaboration | wrote the other half | a page in two inks | the seam |
 
-The banks are a start. A person or a thing from the user's own story is better than any row of them.
-
-### How to build them
-
-Hold: `grasp`, or `hand(..., hold=radius)`. Give, shelter, let go: `cupped`. Reach, point, feel: `hand("reach")`, `hand("point")`,
-`hand("pinch")`. Lay a hand on something: `put(hand("open"), ..., by="palm")`. Carry, lead, wait: `person(arms=..., sit=True)` and a
-child (`tall=92, young=1`) in one `Form`. Think, sleep, listen: `bust(look=(turn, nod, lean))`. Wear: `ball(..., cut=True)` into a
-solid. Absence: `silhouette` + `cut`. See `bodies.md`.
-
-## Something
+## A thing, as a naturalist or craftsman drew it
 
 1. **Verb.** One sentence with a verb. "Memory" is not drawable; "memory keeps every layer" is.
 2. **Old equivalent.** Who dealt with that verb before 1900? Gardeners graft, navigators take bearings, weavers
@@ -87,7 +76,7 @@ solid. Absence: `silhouette` + `cut`. See `bodies.md`.
 | reasoning | one step holds the next | arch with its centring, knots in stages, a proof of string and pegs |
 | scale | same shape, new problem | leg bones of mouse and elephant, nested shells, lenses |
 | search | many paths, one arrives | root systems, river delta, bearings on a chart |
-| evaluation, measurement | compare with something fixed | balance, plumb line, sundial, graduated flask |
+| measurement | compare with something fixed | balance, plumb line, sundial, graduated flask |
 | alignment, steering | keep a course | compass rose, rudder, stake and climbing plant, loom card |
 | safety | fails without falling | diver's bell, cork float, double knot, lightning rod |
 | collaboration | many hands, one form | honeycomb in stages, rope laid from strands, bell ringers' lines |
@@ -100,15 +89,20 @@ solid. Absence: `silhouette` + `cut`. See `bodies.md`.
 | emergence | parts do not know the whole | starlings as dots, crystal growing in a dish, coral |
 | economy, trade | things change hands | scales, tally sticks, sacks and ledgers, coin rubbings |
 
+## The measured figure
+
+For human values, human baselines, the body, the question what is made to our measure. One figure, calm, facing us, in a circle and a square, after
+the idea of Leonardo's sheet of about 1490. It is a study: the lines, the second pose and the scale are as important as the body. Set something
+from nature beside it under the same circle: a leaf, a shell, a starfish. `study`, example `measure`. Do not trace Leonardo's drawing.
+
 ## Traps
 
-- Gears, bulbs, robots and glowing networks are symbols. They tell the reader what to think at once and give them
-  nothing to look at. A brain is the first idea everyone has.
-- Two hands about to touch over a gap, a handshake, a hand with a seedling, a heart: seen too often to be felt. Change
-  who holds whom, or what is held.
-- The idea in costume. "Collaboration" as three people round a gear is still a diagram. Ask what one of them feels in
-  the arms.
-- Pity. Show strength and care, not misery. People in the picture keep their dignity, and nobody is a type.
+- **A scene with people.** Hands that hold, faces that dream, backs that wait: they tell the viewer what to feel. Take them out and look at what is
+  left on the table. That is the picture.
+- Gears, bulbs, robots and glowing networks are symbols. They give the eye nothing to look at. A brain is the first idea everyone has.
+- The idea in costume. "Collaboration" as a wreath of many flowers is still a slogan. Ask what really happened to this thing.
+- Decoration. A pretty leaf without a reason is wallpaper. The reader should be able to say why this plant.
+- Neatness. If nothing slipped, was mended, was tried twice or left over, nobody was here.
 - A long list of objects is a sticker sheet. One subject, its parts and its pattern.
-- Factual slips show: the moon grows from the right in the northern hemisphere, a convex lens turns the picture upside
-  down, seed leaves come before true leaves, a carried child looks over the shoulder. Look it up before drawing it.
+- Factual slips show: the moon grows from the right in the northern hemisphere, seed leaves come before true leaves, most shells wind to the
+  right. Look it up before drawing it.

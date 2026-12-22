@@ -52,11 +52,15 @@ Seen in the pictures:
 - (*) Key letters are rare. They are there when the borrowed plate had them.
 - Free marks return: a looping pen line, a zigzag star, sine waves, scattered dots, dot lattices with gaps.
 
+- **A numeral made of specimens** (Sonnet 5, Fable 5, Opus 5): one sign in the middle of an empty old page, laid out from botanical, butterfly
+  or egg plates in their own colours. No seam, no flat colour. The pieces differ in size and hand, and only the path is exact.
+- **People are rare** among them, and then a diagram: a head with field lines, an X-ray of a hand.
+
 Not covered here: photographs, and the gridded transparent shapes of the third group, which are a cleaner sister style.
 
 ## Where this skill goes its own way
 
-Sculpted hands, faces and people are not measured from the set. They come from older prints, and `carve.py` keeps their rules:
+Sculpted bodies are not measured from the set. They come from older prints, and `carve.py` keeps their rules:
 
 - Lines are slices through the body, so they bend with it. They swell in the shade and break off in the light.
 - Where one set of lines is not dark enough a second crosses it, with a dot in the middle of each white lozenge.

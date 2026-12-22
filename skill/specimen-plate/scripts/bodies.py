@@ -1,4 +1,4 @@
-"""bodies: hands, heads and people to pose, built with carve.Form. All in centimetres, so they fit together.
+"""bodies: a figure to be measured (`study`), a bird; hands, heads and people on request. Built with carve.Form. All in centimetres, so they fit together.
 
     carve(p, hand("rest", old=.8), 600, 900, size=700, turn=20)               # origin at the wrist
     carve(p, head(young=1), 500, 500, size=600, nod=12)                       # origin between the eyes
@@ -13,7 +13,7 @@ import math
 
 import numpy as np
 
-from carve import Form, _melt, around, frame, pose, unit
+from carve import Form, _melt, around, frame, pose, put, unit
 from plate import catmull
 
 rad = math.radians
@@ -542,3 +542,64 @@ def person(tall=168., young=0., old=0., hair="knot", smile=.35, look=(0, 0, 0), 
     body.points["face"] = np.array([0, tall - low * b - 12.2 * k, 1.5 * w])
     body.limb(H.moved(M, body.points["face"] + hinge * k - M @ hinge * k, k), 0)
     return body
+
+
+# ------------------------------------------------------------------ the measured figure
+
+def study(raised=False, hair="short", old=.2):
+    """A standing figure to be measured: arms out level and feet together, or, `raised`, arms and legs opened.
+
+    168 high and 168 across, the origin on the ground. Level, it fits a square 168 wide; raised, a circle of radius 102 round "navel".
+    A study of proportion, calm and in linen breeches, not a scene. Print the raised one first and lighter, the level one over it.
+    """
+    F = Form(4, tall=168., along=(0, 1, 0), dark=.02, bend=0)
+    F.bone((0, 131, -.5), (0, 118, .4), 12.6, 13.4, flat=.72)                                          # chest, waist, hips
+    F.bone((0, 118, .4), (0, 103, .6), 12.6, 11.2, flat=.74)
+    F.bone((0, 102, .4), (0, 92, 0), 11.6, 13.6, flat=.78)
+    F.bone((-15.5, 137.5, -1), (15.5, 137.5, -1), 5.2, 5.2)
+    F.bone((0, 139, -2.4), (0, 150, -1.6), 6.4, 5.1, k=5)                                              # neck
+    for x in (-1, 1):
+        F.bone((x * 2.6, 139.3, 4.6), (x * 14, 140.2, 1.6), 1.0, .9, k=1.6)                            # collar bone
+    F.ball((0, 102, 9.6), (.8, 1.1, 1.0), k=.8, cut=True)
+    F.points["navel"] = (0, 102, 9)
+    F.mark(np.array([(0, 127, 11.5), (.2, 119, 11.2), (0, 107, 10.2)]), 1.2, .8)
+    H = head(hair, .1, 0., old, neck=False)
+    for part in [H] + [f for f, _ in H.limbs]:                                                         # small as it is, straight lines suit it
+        for q in part.solids:
+            q.bend = 0
+    F.limb(H.moved(s=.98, t=(0, 157.2, 1.2)), 0)
+    up, out = (rad(26), rad(33)) if raised else (0., rad(1.5))
+    L = Form(1.6, tall=168., dark=.02)
+    for x in (-1, 1):
+        d, o = np.array([x * math.cos(up), math.sin(up), 0.]), np.array([x * 16.2, 138., -1.])
+        bend = np.array([0, -.8, 0.])
+        e, w = o + d * 27.5 + bend, o + d * 51.
+        s = L.bone(o, o + d * 12, 5.1, 4.9, s0=138)                                                            # shoulder, arm, forearm
+        s = L.bone(o + d * 12, e, 4.8, 3.8, s0=s)
+        s = L.bone(e, e + (w - e) * .35, 3.8, 3.9, s0=s)
+        L.bone(e + (w - e) * .35, w, 3.8, 2.5, s0=s, flat=.84)
+        h = hand("open", "right" if x > 0 else "left", old=old, arm=1.5, curl=((3, 4, 3),) * 4, spread=(5, 1, -3, -8))
+        L.limb(put(h, w, d, (0, 0, 1), by="wrist", s=.93), 1.2)
+        g, hip = np.array([x * math.sin(out), -math.cos(out), 0.]), np.array([x * 8.4, 90., 0.])
+        knee, foot = hip + g * 41, hip + g * 82
+        s = L.bone(hip, hip + g * 18, 8.6, 7.8, s0=90)
+        s = L.bone(hip + g * 18, knee, 7.7, 5.4, s0=s)
+        L.ball(knee + (0, 0, 2.2), (4, 4.4, 3.8), axis=g, s0=s)
+        s = L.bone(knee, knee + g * 13, 5.1, 5.9, s0=s, flat=1.05)
+        s = L.bone(knee + g * 13, foot, 5.8, 3.3, s0=s)
+        side = np.array([x * (.95 if raised else .42), 0, .55 if raised else 1.])
+        toe = foot + (0, -4.4, 1) + unit(side) * 15
+        L.bone(foot + (0, -4.2, -2.5), toe, 3.3, 2.1, s0=s, k=3, flat=.8, face=(0, 1, 0))
+    F.limb(L, 2.6)
+    C = Form(2.5, along=(0, 1, 0), dark=.16, bend=-.6)                                                 # breeches
+    C.bone((0, 99, .4), (0, 91, 0), 12.4, 13.6, flat=.8)
+    for x in (-1, 1):
+        g, hip = np.array([x * math.sin(out), -math.cos(out), 0.]), np.array([x * 8.4, 90., 0.])
+        C.bone(hip, hip + g * 34, 9.2, 8.4)
+        if raised:                                                                                     # the hem
+            C.ball(hip + g * 44, (13, 14, 14), axis=g, edge=.5, cut=True, k=.4)
+    if not raised:
+        C.ball((0, 45, 0), (40, 15, 30), edge=.5, cut=True, k=.4)
+    C.folded(lambda x, y, z: .35 * np.sin(x * .9 + y * .22) * np.clip((101 - y) / 14, 0, 1) + .35, .7)
+    F.limb(C, 0)
+    return F

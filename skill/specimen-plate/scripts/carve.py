@@ -1,6 +1,6 @@
 """carve: build a body out of simple solids, light it, then cut it in line the way an engraver would.
 
-plate.py draws silhouettes. This module draws bodies: hands, faces, people, birds, whatever turns in the light. Ready-made
+plate.py draws silhouettes. This module draws bodies: bowls, stones, tools, birds, whatever turns in the light. Ready-made
 ones are in bodies.py. A `Form` is modelled in its own units (x right, y up, z towards the viewer), and `carve` prints it:
 
     from plate import *

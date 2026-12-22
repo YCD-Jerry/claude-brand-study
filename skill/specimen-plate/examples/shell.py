@@ -1,12 +1,10 @@
-"""Shell. Somebody old, a long way inland, holds the sea to one ear. (Homesickness, distance, belonging, what one carries along.)
+"""Shell. Somebody lives a long way inland and has kept it. (Homesickness, distance, belonging, what one carries along.)
 
-Sentence:  left the coast when young, and still holds it to the ear at eighty.
-Sheets:    halves. Dry paper: a bowed head, the eyes shut. Night: calm water up to the horizon, which lies at the height of the ear.
-Seam:      it runs through the shell. Here it is a thing in a hand, black line on paper; there it is the sea, white line on blue.
-           The body is left out over there on purpose.
+Sentence:  it has lain on this table for sixty years, and it still sounds.
+Sheets:    halves. Dry paper, with nothing else on it. Night: calm water up to the horizon.
+Seam:      it runs through the shell. Here it is a thing, black line on paper; there it is the sea, white line on blue.
 Breaks:    a few roofs on the far shore, all drawn by hand, all a little different; one is cut from yellow paper. That one.
-Withheld:  the light is behind the one who longs for it. It is heard, not seen.
-True:      what one hears in a shell is not the sea, but the room one is sitting in.
+Trace:     pencil lines on the paper: somebody has drawn round it, twice, and it was not lying in quite the same place.
 """
 import sys
 from pathlib import Path
@@ -14,7 +12,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from plate import *
 from carve import *
-from bodies import *
 
 SEAM, HORIZON, E, DEEP = 1000, 520, 31, (30, 66, 116)                          # E: pixels to the centimetre
 
@@ -40,18 +37,6 @@ def whelk(dark):
         a = np.arctan2(x, z)
         return -(tip - y) * step ** (-a / (2 * math.pi)) + .35 * np.hypot(x, z), a * 4
     return F.folded(relief, 1.3).flowing(winding)
-
-
-def held(ear, out, dark):
-    """The shell with its mouth on the ear, and the hand that has it there."""
-    S, u, s = Form(1.5, tall=22), unit((.7, .7, .1)), 1.32
-    x = unit(out - u * (out @ u))
-    mid = ear + x * 4.7 * s + u * .3 * s
-    S.limb(whelk(dark).moved(np.stack([x, u, np.cross(x, u)], 1), mid, s), 0)
-    h = hand("hold", "left", old=.85, hold=3.5 * s, wrist=(30, -24), arm=40)
-    S.limb(grasp(h, mid - u * 1.4 * s, (.97, .22, .1), (.6, -.75, .35), palm=1, roll=-40), 0)
-    S.points["shell"] = mid
-    return S
 
 
 def sea(p, lamp):
@@ -88,21 +73,14 @@ def roofs(p, home):
 
 p = Plate(2000, 1125, paper=BONE, seed="shell")
 dry, night = p.tile(0, 0, .5, 1, BONE), p.tile(.5, 0, 1, 1, DEEP, ink=CHALK)
-who = bust(look=(-6, 11, 13), hair="knot", old=1, smile=.15, dark=.15).moved(pose(-34))
-ear = who.points["ear right"]
-out = unit(ear - who.points["ear left"])
-S = held(ear, out, 0)
-at = 900 - S.points["shell"][0] * E, HORIZON + ear[1] * E, 22 * E
+at = dict(x=930, y=590, size=960, turn=20, nod=8, lean=52)
 with p.inside(*night):
     sea(p, 1660)
     roofs(p, 1)
-    carve(p, S, *at, light=(.75, -.45, .5), white=True, cross=1, pitch=5.8, w=2.3, q=1)
-S = held(ear, out, .3)
-S.limb(who, 0)
-with p.inside(0, 850, 330, p.h):                                               # the shoulder was never finished
-    sketch(p, who, *at, least=100)
+    carve(p, whelk(0), light=(.75, -.45, .5), white=True, cross=1, pitch=6.2, w=2.4, q=1, **at)
 with p.inside(*dry):
-    carve(p, S, *at, light=(-.5, -.5, .8), finish=fade((330, 850), (70, 1070)), pitch=5.8, w=2.3, q=1,
-          tone=lambda x, y, T: T + .32 * smooth(850, 1010, x) * smooth(800, 900, y))       # the forearm turns away from the light
-p.keep_clean(330, 180, 700, 760)
+    for dx, dy, turn in ((-26, 20, 0), (-62, -14, 3)):                               # drawn round, a long time ago
+        for q in silhouette(p, whelk(0), at["x"] + dx, at["y"] + dy, 990, 20, 8, 52 + turn, smooth=5):
+            p.pencil(q, 2.4, alpha=.5)
+    carve(p, whelk(.06), light=(-.5, -.6, .7), pitch=6.2, w=2.4, q=1, paper=BONE, **at)
 p.save(Path(__file__).with_suffix(".jpg") if len(sys.argv) < 2 else sys.argv[1])

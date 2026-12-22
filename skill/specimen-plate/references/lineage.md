@@ -16,7 +16,7 @@ Notes on works that still reach people who know nothing about them, and what eac
 - Lessing, 1766: a picture has only one moment, so it must choose the one that lets us feel what came before and what
   comes after. [Laokoon](https://en.wikipedia.org/wiki/Laokoon_(Lessing))
 
-So: one gesture, at rest, a breath before or after the peak. Closed eyes are not empty; they are about to open.
+So: feeling needs no caption. This skill takes the lesson and leaves the figure out: it looks for the thing that the gesture left behind.
 
 ## The hand in the line
 
@@ -29,8 +29,16 @@ So: one gesture, at rest, a breath before or after the peak. Closed eyes are not
   [Public Domain Review](https://publicdomainreview.org/collection/mellan-sudarium-of-saint-veronica)
 - Hokusai, at 75, hoped that at 110 every dot and every stroke would be alive. [100 Views of Mount Fuji](https://en.wikipedia.org/wiki/100_Views_of_Mount_Fuji)
 
-So: every line is a movement somebody made. It starts, swells, slips and stops for a reason. `carve` cuts lines that
-follow the body for the same reason; `lifetime` is drawn in one.
+So: every line is a movement somebody made. It starts, swells, slips and stops for a reason.
+
+## The measured figure
+
+- Leonardo's sheet after Vitruvius, dated 1490 by Stanford's page on it, puts one figure into a circle and a square. He notes that the navel is the
+  centre of the outspread limbs, and by how much the opened legs lower the height: a fourteenth.
+  [Stanford](https://leonardodavinci.stanford.edu/projects/vitruvian/history/leonardo.html)
+
+So: the one way in which a whole person belongs in these plates. Nobody acts or feels; somebody is looking hard, with a compass. The
+lines of that looking stay visible, and that is where the warmth is. See `measure`.
 
 ## I was here
 
@@ -65,16 +73,16 @@ So: show the hollow and leave the people out. `carried` and `worn` do.
   [Smarthistory](https://smarthistory.org/michelangelo-unfinished-slaves-accademia/)
 - A figure seen from behind withholds its face, and the viewer steps into its place. [Public Domain Review](https://publicdomainreview.org/collection/ruckenfigur/)
 
-So: `finish=fade(...)` over a `sketch`; a back instead of a face; a field with nothing in it.
+So: `finish=fade(...)` over a `sketch`; the pencil line left under the leaves; a needle left in the cloth; a field with nothing in it.
 
 ## A thought that is already a picture
 
 Jefferson, 13 August 1813, on ideas: "he who lights his taper at mine, recieves light without darkening me."
-([Founders Online](https://founders.archives.gov/documents/Jefferson/03-06-02-0322), his spelling.) `flame` is that sentence. Look for such sentences: a plate
+([Founders Online](https://founders.archives.gov/documents/Jefferson/03-06-02-0322), his spelling.) Look for such sentences: a plate
 needs only one.
 
 ## What this does not say
 
 None of this makes a new picture a thousand years old, and a skill cannot promise that. It can only refuse the things
-that date fastest (fashion, symbols, cleverness, polish) and spend the effort where people have always looked: hands,
-faces, and what they left behind.
+that date fastest (fashion, symbols, cleverness, polish) and spend the effort on what has always held up: the
+shapes of nature, and what people left behind.
