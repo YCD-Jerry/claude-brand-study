@@ -10,10 +10,10 @@ yesterday by someone thinking about a modern question.
 
 ## The one idea
 
-**An imperfect hand, corrected by a perfect mark.** Everything old is slightly wrong: circles do not close, sheets
-are not square, rows drift, letters sit off centre. Everything new is exact: bars of identical length, discs of
-identical radius, flat colour, crisp edges. Neither half works alone. If the bars wobble too, it is a sketch; if the
-circles are true too, it is an infographic.
+**An imperfect hand, corrected by a perfect mark.** Everything old is slightly wrong: circles do not close, rows
+drift, the pen runs dry, the ink does not take evenly. Everything new is exact: seams, bars of identical length, discs
+of identical radius, flat colour. Neither half works alone. If the bars wobble too, it is a sketch; if the circles are
+true too, it is an infographic.
 
 ## Files
 
