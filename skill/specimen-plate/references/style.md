@@ -1,0 +1,55 @@
+# What was measured
+
+## One picture, in numbers
+
+Source: one 2000 x 1125 picture, the cover of "Sharing our current approach to aligning Claude", supplied by the user (grafting cuts, a trained pear tree and
+two rows of circles). Numbers are from the pixels. Statements marked (inferred) are a reading, not a fact.
+
+| part | measured |
+|---|---|
+| paper | about `#CAC4B1`, brightness varies by about 2 levels; short fibres, faint print showing through from the back, sparse black specks of 1 to 3 px |
+| tinted sheets | about `#A2BDA6`; the same paper grain runs through them; edges soft over 1 to 2 px |
+| sheet geometry | top edge drops about 6 px over 1000 px; the two lower sheets do not line up; gutter about 5 px |
+| circles | 14 in 2 rows, 218 to 230 px wide; column gaps from about 261 to 322 px; rows drift up to 30 px |
+| circle line | 2 to 3 px; pressure varies, some lines nearly run dry; the ends overshoot and miss each other |
+| bars | all about 214 x 6 px, whatever the circle does; `#8AB192`, and 2 of 14 are `#EBB93C` and tilted 30 degrees |
+| bar position | off centre by a few px, so one end crosses the circle and the other falls short |
+| discs | all about 26 px radius, about `#EECD82`; ink stays visible through them, turned brown |
+| letters | old-style italic, a to f, out of reading order, slightly off centre |
+| engraving | lines follow the length of the branch, swell in shadow, break off towards the light; bare paper is the highlight; outlines are heavier on the shadow side |
+| cropping | stems run off the bottom edge, the last circles off the right edge |
+
+### Why it feels human
+
+- The irregularity has causes: a compass that slipped, a pen that dried, a block that was cut by hand, a sheet
+  that was trimmed by eye. Random noise on clean vectors has no cause and looks like a filter.
+- The modern layer does not hide the old one. It is transparent and minimal, so the picture shows someone
+  *reading* old knowledge.
+- The three sheets say one thing at three distances: the pattern, the technique, the living result (inferred).
+
+## The wider family: 232 originals
+
+Checked on 2026-12-22 against 232 pictures from Anthropic's articles: 83 led by engravings and line drawings, 113 led
+by photographs and old paper, 36 made of gridded shapes. The first draft of this skill was based on one picture; the
+set corrected it in the points marked (*).
+
+Counted by script over the 196 pictures of the first two groups (straight colour jumps; torn, dark or very low-contrast
+seams are missed, so these are lower bounds):
+
+- 106 have a full-height seam in the exact middle, 17 are cut in thirds, 64 also have a seam at half height.
+- (*) Seams are exact and the fields touch. The trimmed sheets with a gutter in the first reference are an exception.
+
+Seen in the pictures:
+
+- (*) **One drawing crosses the seam and changes there**: a bird goes from black crayon on peach to blue ink on blue, a
+  head from a halftone field to bare paper, a compass card or a protractor over two to four papers.
+- (*) **White on blue.** Photograms of ferns, seaweed and leaves stand next to black drawings again and again.
+- (*) **A field with no subject**: enlarged halftone, marbled endpaper, graph, dot-grid, lined or ledger paper, stone.
+- (*) **Colour is bolder than old paper.** One field may be scarlet, sun yellow, clover green or cobalt; bone, about
+  `#E3D9CD`, is the most frequent neighbour.
+- **Several hands**: fine engraving, thick felt pen, soft pencil and crayon, coarse photocopy.
+- **The exception is cut from flat colour**: one green moth among grey ones, one green dot among grey dots.
+- (*) Key letters are rare. They are there when the borrowed plate had them.
+- Free marks return: a looping pen line, a zigzag star, sine waves, scattered dots, dot lattices with gaps.
+
+Not covered here: photographs, and the gridded transparent shapes of the third group, which are a cleaner sister style.
