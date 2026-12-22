@@ -1,10 +1,70 @@
 # From a topic to a plate
 
-1. **Verb.** Reduce the topic to one sentence with a verb. "Memory" is not drawable; "memory keeps every layer" is.
+No people act in these plates. The human part is what somebody left: in the line, on the thing, on the page. Four roads, in the
+order in which to try them.
+
+1. **Nature.** What grows, folds, branches, sheds or returns in the way the topic does? Draw that, coloured by hand.
+2. **A sign laid out in specimens.** If the topic is a number, a version, a year or a letter, let leaves, flowers or shells write it.
+3. **A thing that somebody used.** Somebody measured, mended, kept, tried again. Show the thing afterwards, with nobody in the room.
+4. **The measured figure.** Only if the topic is the human being itself. See the end of this file.
+
+## Nature
+
+| topic | sentence | plate | exact mark |
+|---|---|---|---|
+| growth, training | nothing, then all at once | one bean dug up six times | the day it broke the ground |
+| distillation | the seed holds the tree | an oak leaf, an acorn beside it, the same veins | two bars, one length |
+| agents, autonomy | it lets go and still knows how to fly | maple keys, falling and turning | the point where each let go |
+| memory, versions | every year is still in there | tree rings, a shell in section | one ring, coloured |
+| open source | gives itself away and is no smaller | a dandelion, half blown | one seed, cut from paper |
+| safety, guidance | tied, so that it can climb | a bean on a stake, the knot loose | the stake |
+| hallucination | very like a leaf | a twig with leaf insects on it | the one that is a leaf |
+| interpretability | open it and look | a flower in section, its parts laid out in order | a dot where the seed is |
+| failure, repair | grew round the wound | bark closing over a cut branch | the old edge of the cut |
+| collaboration | neither stands without the other | two vines wound round each other | the place where they cross |
+| data, scale | the same leaf, never twice | rows of one leaf, pressed | the one that differs |
+| deprecation, ending | let go in its season | one branch, bare, a few leaves under it | the last one still on |
+| attention | turned to the light, all of it | a field of heads, one turned | the sun, flat |
+
+## A sign laid out in specimens
+
+The covers of Claude Sonnet 5, Fable 5 and Opus 5 do it: an empty page, and in the middle a numeral of leaves, of butterflies, of eggs. What makes it
+work, and what to do with it here:
+
+- The path of the numeral is clear and exact; no piece on it repeats. Large pieces make the strokes, small ones the bends and joints.
+- Choose the specimens for the topic: seeds for a beginning, shells for the sea, tools for a workshop, not simply something pretty.
+- Do not repeat those covers. Let the seam run through the sign, leave the pencil line under it, let one piece lie beside it, left over.
+- `digit`, `leaf_on`, `flower`, `sprig`; example `eight`. Any line works in place of a digit: a letter, a curve from the user's own data, a coastline.
+
+## A thing that somebody used
+
+"Afterwards, one can see that somebody ..." Finish it three times. Then draw only the thing.
+
+| topic | one can see that somebody ... | plate | exact mark |
+|---|---|---|---|
+| evaluation, progress | was measured here once a year | a door post with knife notches (`notches`) | the newest one |
+| backup, redundancy | had a second one cut, in case | two keys on a string, one worn (`keys`) | the metal that is gone |
+| failure, incidents | sat down and put it together again | a mended bowl (`mended`) | the joints, in flat gold |
+| teaching, distillation | learned it that afternoon | rows of stitches, the first ones crooked (`stitches`) | the pattern |
+| iteration, reasoning | tried again, and again | a page of circles, some crossed out (`again`) | the centre |
+| on-call, care | sat up until it was light | one candle at five hours (`vigil`) | the flames, all alike |
+| belonging, distance | has kept it for sixty years | a shell from the coast (`shell`) | one roof on the far shore |
+| habit, many users | went up here, ten thousand times | hollowed steps (`worn`) | the mason's string |
+| company, support | was carried for a while | footprints that stop and begin again (`carried`) | the small ones |
+| privacy | did not want it read | a letter folded into its own lock | the seal |
+| long context | did not want to lose the place | a very long scroll, a thread laid in it | the thread |
+| prompting | asked, and then asked better | one question written three times, twice struck out | the line that stayed |
+| craft | held it here | a handle worn to one hand | the outline it had when new |
+| onboarding | made room | a row of cups on hooks, one hook free | the hook |
+| review | found the place | a proof sheet with marks in the margin | the one that was accepted |
+| collaboration | wrote the other half | a page in two inks | the seam |
+
+## A thing, as a naturalist or craftsman drew it
+
+1. **Verb.** One sentence with a verb. "Memory" is not drawable; "memory keeps every layer" is.
 2. **Old equivalent.** Who dealt with that verb before 1900? Gardeners graft, navigators take bearings, weavers
    follow a card, chemists distil, astronomers wait. Take their objects.
-3. **Three distances.** Pattern (circles, squares, lines), specimen (parts with key letters), whole (the living or
-   working thing). Use as many as there are sheets.
+3. **Three distances.** Pattern (circles, squares, lines), specimen (its parts), whole (the living or working thing).
 4. **The exception.** What is the one that differs? That is where the warm accent goes.
 
 | topic | sentence | objects |
@@ -15,8 +75,8 @@
 | fine-tuning, transfer | join a new shoot to an old root | grafting cuts, trained fruit tree |
 | reasoning | one step holds the next | arch with its centring, knots in stages, a proof of string and pegs |
 | scale | same shape, new problem | leg bones of mouse and elephant, nested shells, lenses |
-| search, exploration | many paths, one arrives | root systems, river delta, bearings on a chart |
-| evaluation, measurement | compare with something fixed | balance, plumb line, sundial, graduated flask |
+| search | many paths, one arrives | root systems, river delta, bearings on a chart |
+| measurement | compare with something fixed | balance, plumb line, sundial, graduated flask |
 | alignment, steering | keep a course | compass rose, rudder, stake and climbing plant, loom card |
 | safety | fails without falling | diver's bell, cork float, double knot, lightning rod |
 | collaboration | many hands, one form | honeycomb in stages, rope laid from strands, bell ringers' lines |
@@ -29,12 +89,20 @@
 | emergence | parts do not know the whole | starlings as dots, crystal growing in a dish, coral |
 | economy, trade | things change hands | scales, tally sticks, sacks and ledgers, coin rubbings |
 
-The table is a start. Prefer an object that belongs to the user's own story over any of these.
+## The measured figure
+
+For human values, human baselines, the body, the question what is made to our measure. One figure, calm, facing us, in a circle and a square, after
+the idea of Leonardo's sheet of about 1490. It is a study: the lines, the second pose and the scale are as important as the body. Set something
+from nature beside it under the same circle: a leaf, a shell, a starfish. `study`, example `measure`. Do not trace Leonardo's drawing.
 
 ## Traps
 
-- Gears, bulbs, robots and glowing networks are symbols. They tell the reader what to think at once and give them
-  nothing to look at. An anatomical plate of a head is an object, but it is also the first idea everyone has.
+- **A scene with people.** Hands that hold, faces that dream, backs that wait: they tell the viewer what to feel. Take them out and look at what is
+  left on the table. That is the picture.
+- Gears, bulbs, robots and glowing networks are symbols. They give the eye nothing to look at. A brain is the first idea everyone has.
+- The idea in costume. "Collaboration" as a wreath of many flowers is still a slogan. Ask what really happened to this thing.
+- Decoration. A pretty leaf without a reason is wallpaper. The reader should be able to say why this plant.
+- Neatness. If nothing slipped, was mended, was tried twice or left over, nobody was here.
 - A long list of objects is a sticker sheet. One subject, its parts and its pattern.
-- Factual slips show: the moon grows from the right in the northern hemisphere, a convex lens turns the picture
-  upside down, seed leaves come before true leaves. Look the thing up before drawing it.
+- Factual slips show: the moon grows from the right in the northern hemisphere, seed leaves come before true leaves, most shells wind to the
+  right. Look it up before drawing it.

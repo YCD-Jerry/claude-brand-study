@@ -23,10 +23,10 @@ from __future__ import annotations
 import math
 import os
 import zlib
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "..", "fonts", "IMFellEnglish-Italic.woff")
@@ -50,15 +50,16 @@ SS = 2  # ink supersampling
 # ---------------------------------------------------------------- small maths
 
 def catmull(pts, step=3.0):
-    """Smooth, evenly spaced points through the control points `pts`."""
+    """Smooth, evenly spaced points through the control points `pts`, flat or in space."""
     P = np.asarray(pts, float)
+    far = (lambda d: np.hypot(*d)) if P.shape[1] == 2 else np.linalg.norm
     if len(P) == 2:
-        n = max(2, int(np.hypot(*(P[1] - P[0])) / step))
+        n = max(2, int(far(P[1] - P[0]) / step))
         return P[0] + (P[1] - P[0]) * np.linspace(0, 1, n + 1)[:, None]
     ext = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
     out = []
     for a, b, c, d in zip(ext[:-3], ext[1:-2], ext[2:-1], ext[3:]):
-        n = max(2, int(np.hypot(*(c - b)) / step))
+        n = max(2, int(far(c - b) / step))
         t = np.linspace(0, 1, n, endpoint=False)[:, None]
         out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2
                          + (3 * b - a - 3 * c + d) * t ** 3))
@@ -99,12 +100,18 @@ def smooth(e0, e1, x):
 class Plate:
     def __init__(self, w=2000, h=1125, paper=BEIGE, seed="plate"):
         self.w, self.h, self.paper = w, h, paper
-        self.R = np.random.default_rng(zlib.crc32(str(seed).encode()))
+        self.key = zlib.crc32(str(seed).encode())
+        self.R = np.random.default_rng(self.key)
         self.ground = Image.new("RGB", (w, h), paper)
         self.ink = Image.new("L", (w * SS, h * SS), 0)
         self.inks = Image.new("RGB", (w, h), INK)    # the ink colour at every point
+        self.own = self.inks.copy()                  # the same without what was drawn in another colour
+        self.below = None                            # the ink outside of `colored`
         self.d = ImageDraw.Draw(self.ink)
         self.over = []           # machine marks: (mask, colour, alpha on paper, alpha on ink)
+        self.window = None       # the box that `inside` crops to
+        self.clean = []          # boxes without flecks of ink, see `keep_clean`
+        self.fine = False        # set by what needs exact edges between inks: see `render`
 
     # ------------------------------------------------------------ random help
 
@@ -132,7 +139,8 @@ class Plate:
         """
         box = (round(x0 * self.w), round(y0 * self.h), round(x1 * self.w), round(y1 * self.h))
         self.ground.paste(color, box)
-        self.inks.paste(ink or INK, box)
+        for im in (self.inks, self.own):
+            im.paste(ink or INK, box)
         return box
 
     @contextmanager
@@ -176,7 +184,8 @@ class Plate:
     def _sheet(self, poly, color, soft, ink=None):
         mask = self._mask(poly, soft)
         self.ground.paste(color, mask=mask)
-        self.inks.paste(ink or INK, mask=mask.point(lambda v: 255 * (v > 127)))
+        for im in (self.inks, self.own):
+            im.paste(ink or INK, mask=mask.point(lambda v: 255 * (v > 127)))
         big = mask.resize((self.w * SS, self.h * SS), Image.BILINEAR)
         outer, self.ink = self.ink, Image.new("L", self.ink.size, 0)
         self.d = ImageDraw.Draw(self.ink)
@@ -198,6 +207,24 @@ class Plate:
     def knock(self, poly):
         """Erase ink under an outline, so a nearer object hides what is behind it."""
         self._poly(poly, 0)
+        if self.fine:
+            m = Image.new("L", self.ink.size, 0)
+            ImageDraw.Draw(m).polygon([(float(x) * SS, float(y) * SS) for x, y in poly], fill=255)
+            self.hide(m)
+
+    def hide(self, mask, x=0, y=0):
+        """Like `knock`, under a mask of SS dots to the pixel whose corner is at x, y: the ink goes, and the colour it had."""
+        whole = Image.new("L", self.ink.size, 0)
+        whole.paste(mask, (x * SS, y * SS))
+        if self.window:
+            box = tuple(int(v) * SS for v in self.window)
+            part = whole.crop(box)
+            whole = Image.new("L", self.ink.size, 0)
+            whole.paste(part, box[:2])
+        for im in (self.ink, self.below):
+            if im:
+                im.paste(0, mask=whole)
+        self.inks.paste(self.own, mask=whole.resize((self.w, self.h), Image.BOX).point(lambda v: 255 * (v > 127)))
 
     def stroke(self, pts, w=2.2, taper=.35, wob=.7, dry=0.0, smooth_path=True, press=.3, grain=0.0):
         """One pen stroke. `dry` 0..1 is how often the pen runs out; `taper` thins both ends.
@@ -244,6 +271,71 @@ class Plate:
         rad = rad + np.linspace(0, self.r(2, 6) * self.R.choice([-1, 1]), n)   # the pen drifts: the ends miss
         P = np.stack([cx + rad * np.cos(a), cy + rad * np.sin(a)], 1)
         self.stroke(P, w, taper=.05, wob=.5, dry=dry, smooth_path=False, press=.45)
+
+    # ------------------------------------------------------------ helpers for ink
+
+    def ribbon(self, pts, w, v=255):
+        """A line whose thickness is given point by point (or once): how a burin swells and lifts. It may cross itself."""
+        P = np.asarray(pts, float)
+        w = np.broadcast_to(np.asarray(w, float), (len(P),))
+        N, i = normals(P), 0
+        while i < len(P) - 1:
+            j = min(i + 12, len(P))
+            if np.max(w[i:j]) > .45:
+                h = np.maximum(w[i:j, None], .3) / 2
+                self._poly(np.vstack([P[i:j] + N[i:j] * h, (P[i:j] - N[i:j] * h)[::-1]]), v)
+            i += 10
+
+    def thread(self, pts, w=8, gap=4, color=None, smooth_path=True):
+        """A line that stays readable on top of an engraving, because a margin of bare paper keeps it free.
+
+        Good for the one thing that runs through a whole plate or a series. Returns its points.
+        """
+        P = catmull(pts, 3) if smooth_path else np.asarray(pts, float)
+        n = len(P)
+        P = P + normals(P) * (.8 * self.wave(n, 30))[:, None]
+        ww = w * (1 + .13 * self.wave(n, 40) + .05 * self.wave(n, 6))
+        self.ribbon(P, ww + 2 * gap, 0)
+        with self.colored(color) if color else nullcontext():
+            self.ribbon(P, ww)
+            for i in (0, -1):
+                self._poly(ellipse(*P[i], ww[i] / 2, ww[i] / 2, 0, 16))
+        return P
+
+    @contextmanager
+    def inside(self, x0, y0, x1, y1):
+        """Whatever is drawn here stays inside the box (pixels): one drawing cropped exactly at its seam."""
+        keep, n = [im.copy() for im in (self.ground, self.inks, self.own, self.ink)], len(self.over)
+        outer, self.window, self.fine = self.window, (x0, y0, x1, y1), True
+        try:
+            yield self
+        finally:
+            self.window = outer
+            box = tuple(int(v) for v in (x0, y0, x1, y1))
+            for now, was in zip((self.ground, self.inks, self.own, self.ink), keep):
+                b = tuple(v * SS for v in box) if now is self.ink else box
+                was.paste(now.crop(b), b[:2])
+                now.paste(was)
+            for i, (m, *how) in enumerate(self.over[n:], n):
+                part = Image.new("L", m.size, 0)
+                part.paste(m.crop(box), box[:2])
+                self.over[i] = part, *how
+
+    @contextmanager
+    def colored(self, color):
+        """Ink drawn here prints in `color`: a blue pen, red chalk, the second block of a two-colour print."""
+        before = self.below
+        outer = self.below = self.ink
+        self.ink, self.fine = Image.new("L", outer.size, 0), True
+        self.d = ImageDraw.Draw(self.ink)
+        try:
+            yield self
+        finally:
+            self.below = before
+            m = self.ink.resize((self.w, self.h), Image.BOX).point(lambda v: 255 if v > 4 else 0)
+            self.inks.paste(color, mask=m)
+            self.ink = ImageChops.lighter(outer, self.ink)
+            self.d = ImageDraw.Draw(self.ink)
 
     def ruled(self, a, b, w=2.2, over=7, dry=0.0):
         """A line drawn against a ruler: straight, but it runs past its marks."""
@@ -628,6 +720,12 @@ class Plate:
             d.line([(a * s, b * s) for a, b in Q[i:i + 4]], fill=255, width=max(1, round(float(w[i]) * s)))
         return x
 
+    def pencil(self, paths, w=1.5, color=SEPIA, alpha=.6):
+        """Soft lead on the paper itself, under all ink: construction lines, a first attempt, a note to oneself. One path or a list."""
+        P = [catmull(q, 4) if len(q) < 12 else np.asarray(q, float) for q in ([paths] if len(paths) and np.ndim(paths[0][0]) == 0 else paths)]
+        self._tint(lambda d, s: [d.line([(x * s, y * s) for x, y in q[i:i + 9]], fill=int(self.r(120, 255)), width=max(1, round(w * s * self.r(.6, 1.2))))
+                                 for q in P for i in range(0, len(q) - 1, 8)], color, alpha, .5)
+
     def tint_line(self, a, b, color=(168, 88, 80), w=1.5, alpha=.6):
         """One coloured rule printed on the paper: a ledger margin, a baseline, an axis."""
         q = [(a[0] + self.r(1), a[1] + self.r(1)), (b[0] + self.r(1), b[1] + self.r(1))]
@@ -737,17 +835,40 @@ class Plate:
         tex -= ghost * (self.field(w, h, 300) > .45) * 1.5
         return tex
 
+    def keep_clean(self, x0, y0, x1, y1):
+        """No flecks of ink in this box: over a face, or a gap that must be empty."""
+        self.clean.append((x0, y0, x1, y1))
+
     def _specks(self, n):
+        now = self.R
+        if self.fine:                                             # their own dice: they stay where they are while the drawing changes
+            self.R = np.random.default_rng([self.key, 1])
         for _ in range(n):
             x, y, r = self.r(0, self.w), self.r(0, self.h), min(2.6, .45 + self.R.exponential(.42))
             a = self.r(0, math.pi)
-            self._poly(ellipse(x, y, r * self.r(.8, 2.1), r, a, 9), int(self.r(110, 255)))
+            q, v = ellipse(x, y, r * self.r(.8, 2.1), r, a, 9), int(self.r(110, 255))
+            if not any(x0 < x < x1 and y0 < y < y1 for x0, y0, x1, y1 in self.clean):
+                self._poly(q, v)
+        self.R = now
+
+    def _true_colors(self, had, has):
+        """Ink that crept over a line between two inks keeps the colour it came with."""
+        col, todo = np.array(self.inks), has & ~had
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1), (0, 2), (0, -2), (2, 0), (-2, 0)):
+            to = slice(max(0, dy), self.h + min(0, dy)), slice(max(0, dx), self.w + min(0, dx))
+            of = slice(max(0, -dy), self.h + min(0, -dy)), slice(max(0, -dx), self.w + min(0, -dx))
+            m = todo[to] & had[of]
+            col[to][m] = np.asarray(self.inks)[of][m]
+            todo[to] &= ~m
+        return col
 
     def render(self, specks=80, wear=1.0):
+        """The print. `specks`: how many flecks of ink fell on it; `wear`: how tired the block is, .5 for fine lines."""
         w, h = self.w, self.h
         self._specks(specks)
         W, H = self.ink.size
         a = np.asarray(self.ink)
+        had = np.asarray(self.ink.resize((w, h), Image.BOX)) > 6 if self.fine else None
         # The block and the paper do not touch evenly: edges creep, solid areas pick, some lines print faint.
         dx = ((self.field(W, H, 13) - .5) * 2.8 * wear).astype(np.int16)
         dy = ((self.field(W, H, 13) - .5) * 2.8 * wear).astype(np.int16)
@@ -761,7 +882,7 @@ class Plate:
         ink = np.asarray(a, np.float32)[..., None] / 255 * .97
 
         g = np.asarray(self.ground, np.float32)
-        col = np.asarray(self.inks, np.float32).copy()
+        col = np.asarray(self.inks if had is None else self._true_colors(had, ink[..., 0] > .02), np.float32).copy()
         for m, c, pa, ia in self.over:
             m = np.asarray(m, np.float32)[..., None] / 255
             c = np.array(c, np.float32)
@@ -775,6 +896,7 @@ class Plate:
         return Image.fromarray(out.clip(0, 255).astype(np.uint8))
 
     def save(self, path, **kw):
+        """Print to a file. `specks=0` leaves the flecks away, `wear=.5` spares fine lines."""
         im = self.render(**kw)
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         im.save(path, **({"quality": 90, "subsampling": 0} if str(path).lower().endswith((".jpg", ".jpeg")) else {}))
