@@ -117,18 +117,19 @@ p.save("my-topic.png")
 
 | kind | calls |
 |---|---|
-| fields | `tile` (hard seam, own ink, does not crop) `panel` (crops its ink) `torn` `inside` (crop to a box) |
-| papers | `grid` `dotted` `lined` `halftone` `marble` `writing` (illegible hand) `tint_line` `wash` `wall` (rock) |
-| pens | `compass` `ruled` `stroke` `scribble` `burst` `crayon` `pencil` `ribbon` `thread`; `with p.colored(SCARLET):` for coloured ink |
-| engraved flat | `engrave` (`holes`, `tone(x, y)`) `facet` `tube` `lathe` `leaf` `foliage` `soil` `outline` `knock` (erase behind) |
+| fields | `box = p.tile(...)` (hard seam, own ink, does not crop) `panel` (crops its ink) `torn` `inside` (crop to a box) |
+| papers | `halftone(*box, 12, colour)` `grid` `dotted` `lined` `marble` `writing` (illegible hand) `tint_line` `wash` `wall` (rock) |
+| pens | `compass(x, y, r)` `ruled` `stroke` `scribble` `burst` `crayon` `pencil` `ribbon` `thread`; `with p.colored(SCARLET):` for coloured ink |
+| engraved flat | `engrave` (`holes`, `tone(x, y)`) `tube(spine, radii, cap=True)` (branch, bone, pipe) `lathe(x, y, profile, glass=True, level=140)` (flask, pot, bell jar) `facet` (flat face) `leaf` `foliage` `soil` `outline` `knock` (erase behind) |
 | bodies | `carve` with `hand` `cupped` `head` `bust` `person` `bird` or your own `Form`; `put` and `grasp` set a hand on a thing; `sketch` + `finish=fade(a, b)`; `one_line`; `silhouette` |
 | traces | `thumbprint` `footprint` `spray` `traced` |
-| machine | `bar` `dot` `ring` `square` `cut` (flat paper shape) `label`; `keep_clean` (no flecks of ink in this box) |
-| real print | `scan` (a public-domain scan, page tone removed; see `sources.md`, check the rights, name the source) |
+| machine | `bar(x, y, length)` `dot` `ring` `square` `cut` (flat paper shape) `label`; `keep_clean` (no flecks of ink in this box) |
+| real print | `scan` (page tone removed) for what is hard to build, such as an animal or a ship: public domain only, archives in `sources.md`, name the source; `save(path, wear=.5)` keeps fine lines |
 
 Later shapes cover earlier ones, so draw back to front; only machine marks always lie on top. `closed()` for organic outlines,
-plain point lists for hard corners. Scatter by hand with `p.r(12)` on positions, never on the length, thickness or radius of a
-machine mark. A plate of silhouettes takes 3 to 5 seconds, one with bodies 10 to 30.
+plain point lists for hard corners. Turn `angle` across the form: long things are hatched along their length, round things across
+it; `pitch` 4 to 5 for small things, 5 to 6 for large. Scatter by hand with `p.r(12)` on positions, never on the length, thickness or
+radius of a machine mark. A plate of silhouettes takes 3 to 5 seconds, one with bodies 10 to 30.
 
 ## Checklist
 
@@ -136,9 +137,10 @@ machine mark. A plate of silhouettes takes 3 to 5 seconds, one with bodies 10 to
 - [ ] The place where things touch is right at full size: fingers go round, feet stand, weight rests.
 - [ ] Every thing could be collected, drawn or photographed, and is anatomically or mechanically right.
 - [ ] One light to a field: from the upper left, or from the flame or window in the picture. With white line it falls on what matters.
-- [ ] No two hand marks are identical; no two machine marks of a set differ. Seams are exact; what lies on them is not.
+- [ ] No two hand marks are identical; no two machine marks of a set differ. Seams are exact; what lies on them is not: rows
+  drift by 1 to 2 % of their size.
 - [ ] One or two marks break the pattern, and they carry the meaning.
-- [ ] No stumps: an arm leaves the picture or fades into pencil. No target rings, no floating parts, no black blots.
+- [ ] No stumps: an arm leaves the picture or fades into pencil. No target rings, no floating parts, no stray lines across a thing, no black blots.
 - [ ] Letters only if the plate is a study of parts. Most plates have none.
 - [ ] As a thumbnail: two to four clear fields, at most one of them loud, one clear subject, room to breathe.
 - [ ] No company's logo or spark mark, no copy of an existing picture, no real person's face, no invented print shown as real.
