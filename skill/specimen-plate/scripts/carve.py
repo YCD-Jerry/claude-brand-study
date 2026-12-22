@@ -113,7 +113,7 @@ class Solid:
             p, q, r = p / a, q / b, r / c
             k = np.sqrt(p * p + q * q + r * r)
             p, q, r = p / a, q / b, r / c
-            return k * (k - 1) / np.maximum(np.sqrt(p * p + q * q + r * r), 1e-6)
+            return np.maximum(k * (k - 1) / np.maximum(np.sqrt(p * p + q * q + r * r), 1e-6), -min(a, b, c))      # never deeper than it is thick
         p, q, r = np.abs(p) - a, np.abs(q) - b, np.abs(r) - c
         return (np.sqrt(np.maximum(p, 0) ** 2 + np.maximum(q, 0) ** 2 + np.maximum(r, 0) ** 2)
                 + np.minimum(np.maximum(p, np.maximum(q, r)), 0) - e[0])
@@ -481,7 +481,10 @@ def carve(p, F, x, y, size, turn=0, nod=0, lean=0, pitch=6., light=LIGHT, way=(1
     Returns the form in pixels, so that G.every("index")[0] is the tip of the index finger on the plate.
     """
     G, box = place(p, F, x, y, size, turn, nod, lean)
-    if box is None:
+    if box and p.window:                                               # nothing is worked out that `inside` would crop
+        x0, y0, x1, y1 = (int(v) for v in p.window)
+        box = max(box[0], x0 - 9), max(box[1], y0 - 9), min(box[2], x1 + 9), min(box[3], y1 + 9)
+    if not box or box[2] - box[0] < 5 or box[3] - box[1] < 5:
         return G
     V = View(G, box, q or min(1., 820 / max(box[2] - box[0], box[3] - box[1])), light)
     if not V.i.size:
@@ -540,7 +543,8 @@ def _cut(p, S, T, U, pitch, lo, dark, done):
     tone = np.clip((T + jit + brk - lo) / (1 - lo), 0, 1) ** .9 * dark
     if done is not None:                                               # each line gives up at its own place
         tone = tone * np.clip((done + jit * 4 + brk * 1.5 - .5) * 5 + .5, 0, 1)
-    half, aa = tone * .86, 2 * np.maximum(g / 2 ** L, .2) / (pitch * SS)
+    far = np.clip(g * 2, .2, 1) * np.clip(g * 14 - .3, 0, 1)           # where they lie far apart they stay thin, and no blot at a pole
+    half, aa = tone * .86 * far, 2 * np.maximum(g / 2 ** L, .2) / (pitch * SS)
     return np.where(tone > .03, np.clip((half - np.abs(v - np.floor(v) - .5) * 2) / aa + .5, 0, 1), 0), v
 
 

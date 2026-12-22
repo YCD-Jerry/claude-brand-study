@@ -31,13 +31,15 @@ while x < 2100:
 
 
 def small(path, step=124, wide=27):
-    """Small feet along a path, all cut with the same knife."""
-    P, side = catmull(path, 4), 1
+    """Small feet along a path, all cut with the same knife; none on top of another."""
+    P, side, trod = catmull(path, 4), 1, []
     N = normals(P)
     for i in range(0, len(P) - 2, step // 4):
-        a = math.degrees(math.atan2(*(P[i + 2] - P[i])[::-1])) + 90
-        for q in footprint(*(P[i] + N[i] * side * wide), 116, a + side * 5, "right" if side > 0 else "left"):
-            p.cut(q, SCARLET, cover=False)
+        a, at = math.degrees(math.atan2(*(P[i + 2] - P[i])[::-1])) + 90, P[i] + N[i] * side * wide
+        if all(np.hypot(*(at - q)) > 84 for q in trod):
+            for q in footprint(*at, 116, a + side * 5, "right" if side > 0 else "left"):
+                p.cut(q, SCARLET, cover=False)
+        trod.append(at)
         side = -side
 
 

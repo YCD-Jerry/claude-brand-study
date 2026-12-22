@@ -10,10 +10,10 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageFilter
 
 from carve import View, place, silhouette
-from plate import SCARLET, SEPIA, SS, catmull, closed, normals
+from plate import SCARLET, SS, closed, normals
 
 OCHRE_RED = (150, 62, 38)
 
@@ -33,7 +33,7 @@ def thumbprint(p, x, y, size=190, angle=None, color=None, press=.75, kind=None):
     elif kind == "loop":
         th = .5 * (turn(q[0], -8 + q[1]) - turn(-52 * s, 62 + q[2])) + (math.pi / 2 if s > 0 else 0)
     else:
-        th = -np.arctan(1.1 * np.sin(X / W * 2 * math.pi * .9) * np.exp(-((Y - 18) / 46) ** 2)) * -1
+        th = np.arctan(1.1 * np.sin(X / W * 2 * math.pi * .9) * np.exp(-((Y - 18) / 46) ** 2))
     period, n = 7.4, 16                                                        # ridges grow out of noise along the flow
     k = np.arange(-14, 15)
     kx, ky = np.meshgrid(k, k)
@@ -71,17 +71,14 @@ def footprint(x, y, length=200, angle=0, side="right"):
     """A bare foot seen from above, toes up: six outlines, the sole first. For `cut`, `wash`, `crayon` or `engrave`."""
     sole = closed([(-.02, .5), (.115, .46), (.15, .34), (.115, .18), (.10, .02), (.155, -.14), (.15, -.25), (.04, -.30), (-.10, -.285),
                    (-.185, -.215), (-.18, -.08), (-.10, .06), (-.075, .2), (-.13, .36), (-.10, .46)], .02)
-    toes = [ellipse_(-.135, -.385, .062, .082, .05), ellipse_(-.03, -.425, .036, .056, 0), ellipse_(.045, -.405, .033, .05, .1),
-            ellipse_(.107, -.367, .03, .045, .2), ellipse_(.158, -.31, .028, .04, .3)]
+    toes, t = [], np.linspace(0, 2 * math.pi, 28, endpoint=False)
+    for cx, cy, rx, ry, a in ((-.135, -.385, .062, .082, .05), (-.03, -.425, .036, .056, 0), (.045, -.405, .033, .05, .1),
+                              (.107, -.367, .03, .045, .2), (.158, -.31, .028, .04, .3)):
+        u, v = rx * np.cos(t), ry * np.sin(t)
+        toes.append(np.stack([cx + u * math.cos(a) - v * math.sin(a), cy + u * math.sin(a) + v * math.cos(a)], 1))
     c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
     k = 1 if side == "right" else -1
     return [np.stack([x + (P[:, 0] * k * c - P[:, 1] * s) * length, y + (P[:, 0] * k * s + P[:, 1] * c) * length], 1) for P in (sole, *toes)]
-
-
-def ellipse_(cx, cy, rx, ry, rot):
-    a = np.linspace(0, 2 * math.pi, 28, endpoint=False)
-    c, s = math.cos(rot), math.sin(rot)
-    return np.stack([cx + rx * np.cos(a) * c - ry * np.sin(a) * s, cy + rx * np.cos(a) * s + ry * np.sin(a) * c], 1)
 
 
 def spray(p, F, x, y, size, turn=0, nod=0, lean=0, color=OCHRE_RED, reach=.16, alpha=.9, grain=1., inside=None):

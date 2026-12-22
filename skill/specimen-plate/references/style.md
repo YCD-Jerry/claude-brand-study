@@ -53,3 +53,13 @@ Seen in the pictures:
 - Free marks return: a looping pen line, a zigzag star, sine waves, scattered dots, dot lattices with gaps.
 
 Not covered here: photographs, and the gridded transparent shapes of the third group, which are a cleaner sister style.
+
+## Where this skill goes its own way
+
+Sculpted hands, faces and people are not measured from the set. They come from older prints, and `carve.py` keeps their rules:
+
+- Lines are slices through the body, so they bend with it. They swell in the shade and break off in the light.
+- Where one set of lines is not dark enough a second crosses it, with a dot in the middle of each white lozenge.
+- The outline is thin or missing on the lit side and heavy on the other.
+- The edge of a shadow side is a little lighter than its middle: light comes back from the paper around it.
+- On a dark ground all this is turned round: the line is the light.

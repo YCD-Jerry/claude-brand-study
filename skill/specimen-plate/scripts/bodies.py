@@ -203,6 +203,71 @@ def grasp(H, at, axis, arm, palm=-1, roll=0., s=1.):
     return H.moved(M, np.asarray(at, float) - M @ H.points["grip"] * s, s)
 
 
+def cupped(young=0., old=0., arm=16., close=34.):
+    """Two hands held together as a bowl, as their owner sees them: fingers away, thumbs outside. nod=-20 to -50 looks into it.
+
+    points: "bowl" is where water, seed, light or a small animal would lie.
+    """
+    S, turn = Form(.6, tall=19.), around((0, 1, 0), -close) @ around((0, 0, 1), 7)
+    H = hand("cup", young=young, old=old, arm=arm, wrist=(4, 6), curl=((26, 24, 14), (28, 25, 14), (30, 26, 15), (32, 26, 16)),
+             spread=(-3, -1, 1, 4), thumb=(34, 30, 4, 6))
+    H = H.moved(turn, (-(turn @ np.array([-3.75, 6.5, 0]))[0], 0, 0))                                         # the little fingers touch
+    S.limb(H, .5)
+    S.limb(H.mirrored(), .5)
+    S.points["bowl"] = np.array([0, 7.5, 1.6])
+    return S
+
+
+# ------------------------------------------------------------------ a bird
+
+def bird(wings=0., dark=.12):
+    """A small songbird in profile, looking to the right, 14 long; the origin is the middle of its body.
+
+    wings   0 folded, sitting on what is under it; 1 raised, in the air
+    points: "eye", "feet"
+    """
+    B = Form(1.4, tall=9., along=(.9, .43, 0), side=(-.43, .9, 0), dark=dark)
+    u = unit((.9, .43, 0))
+    B.ball((0, 0, 0), (2.35, 3.7, 2.3), axis=u)
+    B.ball((1.5, .2, 0), (2.2, 2.5, 2.1), axis=u, k=1.6)                                                      # breast
+    B.ball((3.5, 2.75, 0), (1.72, 1.8, 1.6), axis=u, k=1.3)                                                   # head
+    B.bone((4.9, 2.95, 0), (6.35, 2.75, 0), .5, .08, k=.45, along=(1, 0, 0), frame=False)                     # bill
+    back, lie = unit((-.93, -.37, 0)), unit((-.25, .64, .72))                                                 # tail: three feathers, a little turned
+    fan = np.cross(lie, back)
+    T = Form(.35, along=fan, side=back, dark=dark + .1)
+    for t in (-.13, .13, 0):
+        T.bone(np.array([-2.6, -1.0, 0]) + fan * t * 3, np.array([-2.6, -1.0, 0]) + unit(back + fan * t) * (6.6 - abs(t) * 3), .75, .72, flat=.3, face=lie, frame=t == 0)
+    B.limb(T, .8)
+    for z in (-1, 1):
+        W = Form(.5, along=(-.36, .93, 0), side=(.93, .36, 0), dark=dark + .1)
+        if wings > .02:                                                                                       # the hand of the wing, then its feathers
+            a = rad(10 + 66 * wings)
+            d, n = np.array([.12, math.sin(a), z * math.cos(a)]), 11
+            root = np.array([1.5, .9, z * 1.3])
+            e = [unit(d * (.12 + 1.15 * (i / (n - 1)) ** 1.3) + np.array([-1, -.12, 0])) for i in range(n)]
+            lie = unit(np.cross(e[n // 2], d))
+            W = Form(.3, along=np.cross(lie, e[n // 2]), side=e[n // 2], dark=dark + .1)
+            for i in range(n):
+                q = root + d * 4.4 * (i / (n - 1)) ** .85
+                W.bone(q, q + e[i] * (3.9 + 3.6 * math.sin((i + 1) / n * 1.75)), .72, .2, flat=.34, face=lie, frame=i == n - 1)
+            W.bone(root, root + d * 4.6, .95, .55, flat=.7, k=.9)
+        else:
+            W.ball((-.6, .25, z * 1.6), (1.75, 3.6, .9), axis=(.93, .36, 0), face=(0, 0, z), k=.5)
+            for i in range(3):
+                W.bone((-1.2 - i * .3, .3 - i * .5, z * 1.8), (-6.0 - i * .2, -1.6 - i * .32, z * .8), .6, .22, flat=.6, face=(0, 0, z), k=.5, frame=False)
+        B.limb(W, 0)
+        B.bone((.2 + z * .3, -1.9, z * .8), (.5 + z * .4, -4.1, z * .9), .2, .13, k=.6, along=(0, 1, 0), frame=False)
+        for t in (-.5, .1, .7):
+            B.bone((.5 + z * .4, -4.05, z * .9), (.5 + z * .4 + 1.1 * math.cos(t), -4.25, z * .9 + 1.1 * math.sin(t)), .12, .07, k=.1, frame=False)
+        eye = np.array([4.0, 3.05, z * 1.42])
+        for at, r, d in ((eye, .4, 1.), (eye + [-.12, .16, z * .3], .15, -1.2)):
+            E = Form(.05, along=(0, 1, 0), dark=d)
+            E.ball(at, r)
+            B.limb(E, 0)
+    B.points.update(eye=(4.0, 3.05, 1.9), feet=(.5, -4.25, 0))
+    return B
+
+
 # ------------------------------------------------------------------ heads
 
 def head(hair="knot", smile=.35, young=0., old=0., neck=True):
@@ -322,36 +387,51 @@ def cloth(n=7, deep=2.4, top=112., low=30., drift=.5, seed=0.):
     return fn, deep
 
 
-def person(tall=168., young=0., old=0., hair="knot", smile=.35, look=(0, 0, 0), arms=None, hem=30., coat=.12, folds=7, step=0., wide=1., seed=0.):
+def person(tall=168., young=0., old=0., hair="knot", smile=.35, look=(0, 0, 0), arms=None, hem=30., coat=.12, folds=7, step=0., wide=1.,
+           sit=False, seed=0.):
     """Someone standing in a long plain coat, facing the viewer; the origin is on the ground between the feet.
 
     look    (turn, nod, lean) of the head on its neck
     arms    for the left and the right of the picture (elbow, wrist, palm normal, shape of the hand), or None to let it hang.
             Points are given for a grown person: shoulders at (-+15.5, 135), hips at 90, knees at 48, z towards the viewer
     hem     height of the coat's hem. step: length of the stride. coat: 0 undyed, .12 linen, .4 dark wool
+    sit     on a stone 42 high: everything above the hips comes down by 40, so shoulders are at 95; the lap is at (0, 58, 25)
     young   with tall=92 a child of three. seed: other folds
     """
     hh = 22.5 - 4.5 * young                                                                          # height of the head
     b = (tall - hh * 1.02) / 145.5                                                                    # scale of all below it
     w, waist = b * wide * (1 + .1 * young), .9 + .15 * young
+    low = 40 if sit else 0
     P = lambda x, y, z=0.: np.array([x * w, y * b, z * w])
     F = Form(4 * b, tall=tall, along=(0, 1, 0), dark=coat)
-    F.bone(P(0, 131, -1), P(0, 106, -.5), 11.4 * w, 12.4 * waist * w, flat=.74)
-    F.bone(P(0, 106, -.5), P(0, 88), 12.4 * waist * w, 15.8 * w, flat=.8)
-    F.bone(P(0, 88), P(0, hem - 4), 15.8 * w, 20.5 * w, flat=.84)
-    F.bone(P(0, 130, -3.4), P(0, 144, -2.6), 8.8 * w, 5.3 * w, k=4 * b)                               # nape and collar
+    F.bone(P(0, 131 - low, -1), P(0, 106 - low, -.5), 11.4 * w, 12.4 * waist * w, flat=.74)
+    F.bone(P(0, 106 - low, -.5), P(0, 88 - low), 12.4 * waist * w, 15.8 * w, flat=.8)
+    if not sit:
+        F.bone(P(0, 88), P(0, hem - 4), 15.8 * w, 20.5 * w, flat=.84)
+    F.bone(P(0, 130 - low, -3.4), P(0, 144 - low, -2.6), 8.8 * w, 5.3 * w, k=4 * b)                   # nape and collar
     for x in (-1, 1):
-        F.bone(P(x * 4, 140, -1.6), P(x * 14.5, 135.5, -1), 4.6 * w, 4.6 * w, k=6 * b)
-        if step:
+        F.bone(P(x * 4, 140 - low, -1.6), P(x * 14.5, 135.5 - low, -1), 4.6 * w, 4.6 * w, k=6 * b)
+        if sit:                                                                                       # lap, knees, and the cloth that hangs from them
+            g = dict(along=(0, 1, -1), side=(1, 0, 0), l0=x * 9 * w)
+            F.bone(P(x * 7.5, 49, 14), P(x * 9.5, 49, 38), 10 * w, 8.4 * w, k=9 * b, s0=49 * b - 9.9 * w, **g)
+            F.bone(P(x * 9.5, 48, 38), P(x * 10.5, hem - 14, 41), 8.4 * w, 10.5 * w, k=9 * b, s0=48.3 * b - 26.9 * w, **g)
+            F.ball(P(x * 6, 45.5, -5), (14 * w, 7.5 * b, 16 * w), k=8 * b)                               # the coat, spread on the stone
+        elif step:
             F.bone(P(x * 6, 84), P(x * 8, hem - 6, x * step * .8), 9 * w, 10.5 * w, k=7 * b)
-    fn, deep = cloth(folds, seed=seed)
-    F.folded(lambda x, y, z: fn(x / w, y / b, z / w) * w, deep * w)
-    F.ball(P(0, hem - 40), P(70, 40, 70), edge=.5, k=.6 * b, cut=True)                                # the hem, cut straight
+    fn, deep = cloth(folds * (1.6 if sit else 1), top=52 if sit else 112., low=8 if sit else 30., seed=seed)
+    mid = 26 if sit else 0                                                                            # what the folds hang round
+    F.folded(lambda x, y, z: fn(x / w, y / b, z / w - mid) * w, deep * w)
+    F.ball(P(0, hem - 40), P(90, 40, 90), edge=.5, k=.6 * b, cut=True)                                # the hem, cut straight
     body = Form(1.5 * b, tall=tall, along=(0, 1, 0))
     body.limb(F, 0)
+    if sit:
+        stone = Form(2, along=(0, 1, 0), dark=-.05)
+        stone.ball(P(0, 19, -4), P(24, 20, 19), edge=2.5)
+        body.limb(stone, 0)
     for i, x in enumerate((-1, 1)):
-        S = P(x * 15.5, 135.5, -1)
-        E, W, face, shape = (arms and arms[i]) or ((x * 20.5, 109, -3), (x * 21, 85, 4), (-x * .9, 0, -.45), "rest")
+        S = P(x * 15.5, 135.5 - low, -1)
+        hang = ((x * 19, 71, 10), (x * 8, 60, 31), (0, -1, .1), "rest") if sit else ((x * 20.5, 109, -3), (x * 21, 85, 4), (-x * .9, 0, -.45), "rest")
+        E, W, face, shape = (arms and arms[i]) or hang
         E, W = P(*E), P(*W)
         s, d, l1 = Form(2.2 * b, dark=coat), unit(E - W), np.linalg.norm(E - S)
         s.bone(S, E, 4.9 * w, 4.4 * w, along=S - E, s0=S[1], l0=S[0])                                  # sleeve, its lines go on from the coat
@@ -364,8 +444,8 @@ def person(tall=168., young=0., old=0., hair="knot", smile=.35, look=(0, 0, 0), 
             body.limb(H, 0)
             for n, q in H.points.items():
                 body.points[("left " if x < 0 else "right ") + n] = q
-        foot, G = P(x * 8.5, 0, x * step), Form(1.2 * b, along=(0, 1, 0), dark=.45)
-        G.bone(P(x * 7.5, hem + 16, x * step * .55), foot + P(0, 9, -2), 5.2 * w, 3.2 * w)
+        foot, G = P(x * 8.5, 0, x * step + (40 if sit else 0)), Form(1.2 * b, along=(0, 1, 0), dark=.45)
+        G.bone(P(x * 7.5, hem + 16, x * step * .55 + (40 if sit else 0)), foot + P(0, 9, -2), 5.2 * w, 3.2 * w)
         G.bone(foot + P(0, 4, -4), foot + P(x * 2.4, 3, 11), 3.5 * w, 2.7 * w, face=(0, 1, 0), flat=.85)
         body.limb(G, 0)
     k, M = hh / 22, pose(*look)
@@ -374,6 +454,6 @@ def person(tall=168., young=0., old=0., hair="knot", smile=.35, look=(0, 0, 0), 
     n.bone((0, -3, -3.2), (0, -19, -3.4), 3.8 * r, 4.0 * r)
     H.limb(n, 2)
     hinge = np.array([0, -9., -4.5])                                                                 # the head turns on its neck
-    body.points["face"] = np.array([0, tall - 12.2 * k, 1.5 * w])
+    body.points["face"] = np.array([0, tall - low * b - 12.2 * k, 1.5 * w])
     body.limb(H.moved(M, body.points["face"] + hinge * k - M @ hinge * k, k), 0)
     return body

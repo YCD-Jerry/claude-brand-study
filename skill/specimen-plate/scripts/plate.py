@@ -105,6 +105,7 @@ class Plate:
         self.inks = Image.new("RGB", (w, h), INK)    # the ink colour at every point
         self.d = ImageDraw.Draw(self.ink)
         self.over = []           # machine marks: (mask, colour, alpha on paper, alpha on ink)
+        self.window = None       # the box that `inside` crops to
 
     # ------------------------------------------------------------ random help
 
@@ -278,8 +279,11 @@ class Plate:
     @contextmanager
     def inside(self, x0, y0, x1, y1):
         """Ink drawn here stays inside the box (pixels): one drawing cropped exactly at its seam."""
-        keep = self.ink.copy()
-        yield self
+        keep, outer, self.window = self.ink.copy(), self.window, (x0, y0, x1, y1)
+        try:
+            yield self
+        finally:
+            self.window = outer
         box = tuple(int(v * SS) for v in (x0, y0, x1, y1))
         keep.paste(self.ink.crop(box), box[:2])
         self.ink.paste(keep)
