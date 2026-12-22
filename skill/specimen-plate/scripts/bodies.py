@@ -1,0 +1,364 @@
+"""bodies: hands, heads and people to pose, built with carve.Form. All in centimetres, so they fit together.
+
+    carve(p, hand("rest", old=.8), 600, 900, size=700, turn=20)               # origin at the wrist
+    carve(p, head(young=1), 500, 500, size=600, nod=12)                       # origin between the eyes
+    carve(p, person(look=(0, 15, 0)), 500, 1000, size=900, turn=180)          # origin on the ground, here seen from behind
+
+`young` and `old` run from 0 to 1 and change the build, not only the size. Put bodies together with
+`S = Form(1, tall=168); S.limb(a, 0); S.limb(b.moved(M, t, s), 0)` so that they cast shadows on each other.
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from carve import Form, _melt, around, frame, pose, unit
+from plate import catmull
+
+rad = math.radians
+
+# For index, middle, ring and little finger the bend at (knuckle, middle joint, end joint), then the spread. For the thumb
+# (out, forward, bend, bend), or what it touches: the tip of a finger, or "over" the folded ones.
+HANDS = {
+    "open": (((4, 7, 5), (3, 7, 5), (5, 9, 6), (8, 11, 8)), (11, 2, -7, -17), (50, 22, 6, 8)),
+    "rest": (((16, 26, 14), (22, 32, 16), (28, 36, 18), (32, 34, 18)), (5, 1, -4, -10), (36, 36, 12, 16)),
+    "reach": (((2, 14, 8), (22, 34, 18), (34, 44, 24), (38, 44, 24)), (3, 1, -2, -6), (30, 38, 14, 18)),
+    "cup": (((34, 34, 18), (36, 36, 18), (36, 38, 20), (34, 38, 20)), (4, 1, -3, -8), (34, 52, 10, 14)),
+    "point": (((2, 6, 4), (74, 98, 44), (78, 100, 46), (80, 98, 46)), (2, 1, -1, -3), "over"),
+    "pinch": (((48, 44, 22), (32, 36, 20), (22, 30, 16), (14, 26, 14)), (3, 1, -4, -11), "index"),
+    "hold": (((62, 88, 44), (66, 90, 46), (68, 92, 46), (66, 90, 44)), (2, 1, -1, -3), "over"),
+}
+FINGERS = "index", "middle", "ring", "little"
+
+
+def hand(shape="open", side="right", young=0., old=0., curl=None, spread=None, thumb=None, wrist=(0, 0), arm=12.):
+    """A hand, palm to the viewer and fingers up; the origin is the wrist. turn=180 shows its back, turn=90 its edge.
+
+    shape   one of HANDS; `curl`, `spread` and `thumb` replace parts of it
+    young   a small child's: short round fingers, dimples for knuckles. Scale it by about .45 beside a grown hand
+    old     thick joints, tendons, veins, more creases
+    wrist   how far the hand is bent towards its palm and swayed towards its thumb, in degrees
+    arm     length of the forearm that is shown; make it long enough to leave the picture, or fade it
+
+    points: the finger names and "thumb" (tips), "grip" (the middle of what a closed hand holds), "palm".
+    """
+    c0, s0, t0 = HANDS[shape]
+    curl, spread, thumb = curl or c0, spread or s0, thumb or t0
+    H = Form(1.5, tall=19.)
+    fat, short = 1 + .24 * young, 1 - .2 * young
+    knuckle = [np.array(q) for q in ((2.75, 8.55, 0.), (.72, 8.8, -.15), (-1.3, 8.3, -.1), (-3.02, 7.3, .12))]
+    root = [(1.45, 1.4, 0.), (.45, 1.4, -.1), (-.5, 1.4, -.05), (-1.45, 1.4, .05)]
+    for a, b, q in zip(root, knuckle, (1.1, 1.12, 1.06, 1.0)):
+        H.bone(a, b, 1.25, q * (1 + .1 * young), s0=a[1], l0=a[0], k=1.6, flat=.95)
+    H.ball((-.05, 5.2, 0), (3.1, 3.9, 1.1 + .2 * young), s0=5.2, k=1.5)
+    H.ball((2.45, 3.6, .95), (1.7, 2.75, 1.4 + .15 * young), axis=(.42, .9, .1), s0=3.6, l0=2.45, k=1.5)       # ball of the thumb
+    H.ball((-2.35, 3.7, .6), (1.3, 3.1, 1.3), axis=(-.1, 1, 0), s0=3.7, l0=-2.35, k=1.6)
+    H.ball((-.12, 8.6, .35), (3.65, 1.45, .95), s0=8.6, k=1.3)                                               # pads and webs
+    H.ball((.1, 5.4, 2.45), (1.45, 2.2, 1.2), axis=(.22, 1, 0), k=1.5, cut=True)                             # the hollow
+    bent = around((0, 0, 1), -wrist[1]) @ around((1, 0, 0), wrist[0])
+    for x in (1.2, -1.15):                                                                                   # wrist, forearm
+        H.bone((x, 0, -.05), (x, 1.4, -.05), 1.62 * (1 + .1 * young), l0=x, k=1.8, flat=.86, frame=False)
+        H.bone(bent @ np.array([x * 1.25, -arm, 0]), (x, 0, -.05), (1.62 + .055 * arm) * fat, 1.62 * (1 + .1 * young),
+               s0=-arm, l0=x, k=1.8, flat=.86, face=bent @ np.array([0, 0, 1.]), side=bent @ np.array([1., 0, 0]))
+    for (x, y, z), a in zip(knuckle, root):                                                                  # the back
+        if young < .5:                                                                                       # knuckles, tendons
+            H.ball((x, y - .1, z - .62), (.78, .95, .62), s0=y - .1, l0=x, k=.7)
+            H.bone((x * .97, y - .3, z - .92), (a[0] * .7, a[1] + .4, -1.02), .2 + .12 * old, .16 + .1 * old, s0=y - .3, l0=x,
+                   along=(0, 1, 0), k=.75, frame=False)
+        else:
+            H.ball((x, y - .1, z - 1.6), .42, k=.8, cut=True)
+    if old > .2:                                                                                             # veins
+        for q in (((-2.4, 6.4), (-1.9, 5.0), (-.9, 3.9), (-.8, 1.6)), ((1.6, 6.6), (1.5, 5.2), (.4, 4.2), (-.9, 3.9)), ((-.3, 6.3), (.3, 5.3), (.4, 4.2))):
+            for (x0, y0), (x1, y1) in zip(q[:-1], q[1:]):
+                H.bone((x0, y0, -1.12), (x1, y1, -1.12), .17 * old + .06, k=.32, s0=y0, l0=x0, along=(0, 1, 0), frame=False)
+    grip, laid = [], []
+    for i, name in enumerate(FINGERS):
+        lengths = np.array(((4.35, 2.65, 1.95), (4.75, 3.0, 2.05), (4.4, 2.85, 2.05), (3.45, 2.15, 1.85))[i]) * short
+        girth = np.array(((.98, .85, .77, .66), (1., .87, .79, .68), (.95, .83, .75, .65), (.84, .72, .66, .57))[i]) * fat
+        a, up = rad(spread[i]), np.array([0, 0, 1.])
+        side0, d0 = np.array([math.cos(a), -math.sin(a), 0]), np.array([math.sin(a), math.cos(a), 0])
+        bend = np.cumsum([rad(c) for c in curl[i]])
+        ds, pads = [math.cos(b) * d0 + math.sin(b) * up for b in bend], [math.cos(b) * up - math.sin(b) * d0 for b in bend]
+        F, joints = _digit(knuckle[i], ds, pads, lengths, girth[:3], girth[1:], .97, side0, knuckle[i][1], knuckle[i][0], old)
+        H.limb(F, 1.15)
+        H.points[name] = joints[-1]
+        grip.append((knuckle[i] * .3 + joints[1] + joints[2] + joints[3] * .7) / 3)
+        laid.append((joints, pads, girth))
+    H.points.update(grip=np.mean(grip, 0), palm=np.array([0, 5.2, 1.4]), wrist=np.zeros(3))
+    base, ln = np.array([1.95, 1.75, .8]), np.array((4.3, 3.3 * short, 2.6 * short))
+    ra, rb = np.array((1.35, 1.04, .94)) * fat, np.array((1.1, .92, .60)) * fat
+    look = np.array([-.55, .1, .62])                                                                         # the soft side of the thumb
+    if isinstance(thumb, str):
+        j, pads, g = laid[FINGERS.index(thumb) if thumb in FINGERS else 1 if shape == "point" else 0]
+        if thumb in FINGERS:                                                                                 # tip to tip
+            goal, look = j[3] - (j[3] - j[2]) * .15 + pads[2] * (g[3] + rb[2]) * .82, -pads[2]
+        else:                                                                                                # across the folded fingers
+            goal, look = (j[1] + j[2]) / 2 - pads[1] * (g[1] + rb[2]) * .92 + [-.7, 0, 0], pads[1]
+        bones = [(q[k], q[k + 1], r[k]) for q, _, r in laid for k in range(3) if thumb == "over" or k < 2]
+        thumb = _solve(goal, base, ln, np.array((ra[0] * .8, ra[1], rb[2])), bones)
+    out, fwd = rad(thumb[0]) - np.cumsum([0, rad(thumb[2]), rad(thumb[3])]), rad(thumb[1])
+    ds = [np.array([math.sin(o) * math.cos(fwd), math.cos(o) * math.cos(fwd), math.sin(fwd)]) for o in out]
+    pads = [unit(look - d * (look @ d)) for d in ds]
+    T, joints = _digit(base, ds, pads, ln, ra, rb, 1., None, 1.75, 3.2, old, thumb=True)
+    H.limb(T, 1.5)
+    H.points["thumb"] = joints[-1]
+    core = Form(1.5)                                                                                         # the lines of the palm
+    core.solids = H.solids
+    for pts, w in ((((3.35, 6.75), (1.9, 6.35), (.9, 5.2), (.55, 3.6), (.75, 1.9), (1.15, .9)), 2.2),
+                   (((3.3, 6.95), (1.7, 6.6), (0, 5.85), (-1.5, 4.95), (-2.6, 4.0)), 1.8),
+                   (((-3.75, 6.35), (-2.3, 6.3), (-.6, 6.75), (.7, 7.45), (1.55, 8.45)), 2.0),
+                   (((-2.5, .35), (-1, .12), (.6, .1), (2.3, .4)), 1.6), (((-2.4, -.35), (-1, -.55), (.7, -.55), (2.3, -.3)), 1.3)):
+        q = catmull(pts, .3)
+        H.mark(core.drape(np.column_stack([q, np.full(len(q), 4.)]), (0, 0, -1)), w)
+    return H if side == "right" else H.mirrored()
+
+
+def _digit(p, ds, pads, lengths, ra, rb, thin, side0, s0, l0, old, thumb=False):
+    """One finger: three segments with soft pads, joints, creases and a nail."""
+    F, joints, folds = Form(.6 if thumb else .35), [p], []
+    t = np.linspace(rad(28), rad(152), 14)
+    for j, (d, pad, ln) in enumerate(zip(ds, pads, lengths)):
+        side, a, b, q = np.cross(d, pad) if side0 is None else side0, ra[j], rb[j], p + d * lengths[j]
+        F.bone(p, q, a * (thin + .05 * old * (j > 0)), b * thin, flat=.92, face=pad, s0=s0, side=side, l0=l0)
+        guide = dict(axis=d, face=pad, side=side, l0=l0)
+        if j == 2:                                                                                           # the broad end
+            F.ball(p + d * ln * .58 + pad * a * .14, (a * (.98 if thumb else .90), ln * .59, a * .78), s0=s0 + ln * .58, **guide)
+            nail = [(a * .67 * math.cos(u), ln * (.69 + (.41 if math.sin(u) > 0 else .33) * math.sin(u))) for u in np.linspace(rad(-215), rad(35), 40)]
+            folds.append(([p + side * u + d * v - pad * (1 + a) for u, v in nail], pad, 1.5))
+        elif not thumb or j:
+            F.ball(p + d * ln * .53 + pad * a * .25, (a * .85, ln * .42, a * .8), s0=s0 + ln * .53, **guide)
+        if j:
+            if old > .2:
+                F.ball(p, a * (1 + .1 * old), k=.3, s0=s0, **guide)
+            for off in ((-.1, .13) if j == 1 and not thumb else (0,)):                                       # creases inside
+                folds.append(([p + d * off + side * a * math.cos(u) + pad * (1 + a) for u in t], -pad, 1.5))
+            if j == 2 or not thumb:                                                                          # wrinkles outside
+                for off in (-.42, -.16, .1, .36) if j == 1 else (-.2, .05, .28) if thumb else (-.12, .12):
+                    wide = (.55 + .1 * old - abs(off) * .4) * a
+                    folds.append(([p + d * (off + .1 * abs(math.cos(u))) + side * wide * math.cos(u) - pad * (1 + a) for u in t], pad, 1.2 + .4 * old))
+        p, s0 = q, s0 + ln
+        joints.append(p)
+    for pts, down, w in folds:
+        F.mark(F.drape(pts, down), w)
+    return F, joints
+
+
+def _solve(goal, base, lengths, radii, bones):
+    """Angles that bring the end of the thumb to `goal` without running through the other fingers."""
+    calm, low, high = np.array([30., 45, 20, 24]), np.array([-35., 5, -12, -15]), np.array([75., 92, 75, 85])
+    A, B, R = (np.array(q) for q in zip(*bones))
+    AB, t = B - A, np.linspace(.15, 1, 5)[:, None]
+
+    def cost(q):
+        out, f = np.radians(q[0]) - np.cumsum([0, *np.radians(q[2:])]), math.radians(q[1])
+        J = np.vstack([base, base + np.cumsum([n * np.array([math.sin(o) * math.cos(f), math.cos(o) * math.cos(f), math.sin(f)]) for o, n in zip(out, lengths)], 0)])
+        P = np.vstack([J[i] * (1 - t) + J[i + 1] * t for i in range(3)])[:, None]
+        k = np.clip(((P - A) * AB).sum(2) / (AB * AB).sum(1), 0, 1)[..., None]
+        deep = np.maximum(np.repeat(radii, 5)[:, None] + R - .2 - np.linalg.norm(P - A - k * AB, axis=2), 0)
+        return ((J[3] - goal) ** 2).sum() + (deep ** 2).sum() * 2 + ((q - calm) ** 2).sum() * 4e-5
+    found = []
+    for v in (calm, np.array([62., 30, 50, 55]), np.array([10., 70, 10, 30])):
+        best, step = cost(v), 16.
+        while step > .2:
+            better = False
+            for d in np.vstack([np.eye(4), -np.eye(4), [[1, 0, 1, 0], [-1, 0, -1, 0], [0, 0, 1, -1], [0, 0, -1, 1]]]):
+                q = np.clip(v + step * d, low, high)
+                c = cost(q)
+                if c < best:
+                    v, best, better = q, c, True
+            if not better:
+                step /= 2
+        found.append((best, tuple(v)))
+    return min(found)[1]
+
+
+def grasp(H, at, axis, arm, palm=-1, slant=14., s=1.):
+    """A closed hand ("hold") laid round something thin, such as a finger, a branch, a rope or a stick.
+
+    `at` is a point on the axis of the thing and `axis` its direction; the forearm comes from the direction `arm`. palm=-1
+    shows the back of the hand, 1 the palm side. `s` scales the hand: .42 for an infant's beside a grown one.
+    """
+    axis = unit(axis)
+    up = -unit(np.asarray(arm, float) - axis * (np.asarray(arm, float) @ axis))
+    f = np.cross(axis, up)
+    if f[2] * palm < 0:
+        axis, f = -axis, -f
+    thumb = np.sign(H.points["thumb"][0] - H.points["little"][0]) or 1
+    M = around(f, slant * thumb) @ frame(up, f)
+    return H.moved(M, np.asarray(at, float) - M @ H.points["grip"] * s, s)
+
+
+# ------------------------------------------------------------------ heads
+
+def head(hair="knot", smile=.35, young=0., old=0., neck=True):
+    """A calm head, 22 high from chin to crown; the origin lies between the eyes, which are closed.
+
+    hair    "knot", "short" or None. smile: 0 still, .35 at peace, 1 glad, below 0 heavy
+    young   1 is a child of about two: large skull, low eyes, round cheeks, small nose and chin
+    neck    False leaves it off, for a head that is set on a `person`
+    """
+    F = Form(1.5, tall=22., along=(0, 1, 0))
+    B, C, y, o = F.ball, F.bone, young, old
+    f = 1 - .2 * y                                                                                     # a child's face is short
+    B((0, 3.0 + .55 * y, -1.6), (7.3 + .35 * y, 7.9 + .4 * y, 9.0))
+    B((0, -2.4 * f, 1.4 - .3 * y), (5.75 + .45 * y, 8.2 * f, 6.4), k=2.6)
+    B((0, 4.8, 3.2 + .45 * y), (5.7, 4.2, 4.5 + .3 * y), k=2)
+    for x in (-1, 1):
+        C((x * (5.2 - .5 * y), -3.4 * f, -1.0), (x * 1.6, -9.3 * f, 4.9 - .9 * y), 1.5, 1.25, k=2.8 + y)       # jaw
+        B((x * 4.0, -1.9 * f, 5.0 - .4 * y), (2.1, 1.6, 1.8 + .15 * o), k=2.4 + y)                             # cheekbone
+        B((x * (3.55 + .2 * y), (-4.7 + .1 * y) * f, 4.35 + .15 * y), (2.2 + .25 * y, 2.6, 2.3 - .75 * o + .1 * y), k=2.4 + 1.2 * y)
+        B((x * 3.15, .15, 9.0 + .1 * y), (2.1, 1.2, 1.45 + .35 * o - .45 * y), k=1.7, cut=True)                # eye socket
+        if y < .6:
+            C((x * .9, 2.05, 7.7), (x * 3.3, 2.7, 7.15), .60 + .1 * o, .58 + .12 * o, k=1.3)                   # brow
+            C((x * 3.3, 2.7, 7.15), (x * 5.8, 1.6, 4.8), .58 + .1 * o, .38, k=1.3)
+    B((0, -9.5 * f, 5.7 - 1.2 * y), (1.7 - .3 * y, 1.35 - .1 * y, 1.45 - .2 * y), k=2)                         # chin
+    B((0, -6.15 * f, 6.35 - .55 * y), (2.8, 2.1, 2.05), k=1.8)                                                 # round of the mouth
+    ny, nz = -3.15 * f + .1 * y, 9.35 - 1.35 * y + .2 * o
+    C((0, 1.6 - .8 * y, 7.35 - .55 * y), (0, ny + .5, nz - .15), .58 - .06 * y, .76 - .1 * y, k=1.1 + .7 * y)  # nose
+    B((0, ny, nz), (.92, .78, .92), k=.8)
+    m = -.6 * y                                                                                                # how far the mouth sits back
+    for x in (-1, 1):
+        B((x * 1.16, ny - .45, nz - .85), (.68, .60, .92), k=.55)
+        B((x * .60, ny - .98, nz - .35), (.32, .24, .46), k=.3, cut=True)
+        B((x * 3.1, -.08, 6.1 + .1 * y), (1.85 + .1 * y, 1.42 + .12 * y, 1.55), k=.45)                         # the eye under its lid
+        B((x * .82, -5.92 * f, 8.1 + m), (1.2, .43 + .06 * y, .66), axis=(x * .12, 1, 0), k=.45)               # lips
+    B((0, -6.95 * f, 7.98 + m), (1.5 - .15 * y, .58, .74), k=.5)
+    C((0, ny - 1.4, 8.85 + m * 1.2), (0, -5.5 * f, 8.8 + m), .2, .24, k=.5, cut=True)
+    B((0, -8.05 * f, 8.5 + m * 1.2), (1.6, .5, .55), k=1.2, cut=True)
+    for x in (-1, 1):                                                                                          # ears
+        E = Form(.5, along=(0, 1, 0))
+        E.ball((x * 7.2, -.5, -1.2), (.62, 2.6, 1.55), axis=(0, 1, -.15))
+        E.ball((x * 6.95, -2.6, -.75), (.55, .85, .75))
+        E.ball((x * 7.9, -.2, -1.0), (.45, 1.7, .9), axis=(0, 1, -.15), k=.4, cut=True)
+        F.limb(E, .7)
+    if neck:
+        r, d = 1 - .36 * y, 5.5 * y
+        C((0, -4, -3.4), (0, -21 + d, -4.6), 4.0 * r, 4.4 * r, k=2.8)
+        for x in (-1, 1):
+            C((x * 4.8 * r, -5.2, -3.0), (x * 1.2, -19.3 + d, .8 - 2 * y), .85 * r, .8 * r, k=1.9)
+            C((x * 2, -21.3 + d, -4.8), (x * 14.0 * (1 - .3 * y), -24.6 + d, -5.2), 4.2 * (1 - .2 * y), 4.1 * (1 - .2 * y), k=5)
+
+    def drop(pts, w, **kw):
+        q = catmull(pts, .25)
+        F.mark(F.drape(np.column_stack([q, np.full(len(q), 13.)]), (0, 0, -1)), w, **kw)
+    for x in (-1, 1):
+        drop([(x * 1.35, -.45), (x * 2.1, -.98), (x * 3.15, -1.22), (x * 4.2, -.92), (x * 5.05, -.25)], 5.4, taper=.9)       # closed lid
+        drop([(x * 1.45, .42), (x * 2.3, 1.02), (x * 3.3, 1.18), (x * 4.4, .82), (x * 5.15, .15)], 1.5, taper=.9)
+        if y < .6:
+            drop([(x * 1.0, ny + .2), (x * 1.72, ny - .02), (x * 1.92, ny - .6), (x * 1.55, ny - 1.1)], 1.7, taper=.8)
+        if o > .2:                                                                                             # what a life leaves behind
+            drop([(x * 2.0, ny - .4), (x * 3.0, ny - 1.6), (x * 3.35, -6.1), (x * 3.1, -7.4)], 1.4 + 1.2 * o, taper=.8)
+            for a in (.5, -.05, -.65):
+                drop([(x * 5.3, -.25 + a * .5), (x * 5.9, -.1 + a * 1.1), (x * 6.5, .1 + a * 1.9)], 1.2 + .5 * o, taper=.9)
+            drop([(x * 1.7, -1.7), (x * 2.7, -2.25), (x * 3.8, -2.1), (x * 4.6, -1.55)], 1.2 + .5 * o, taper=.9)
+            drop([(x * .55, 2.6), (x * .75, 3.4), (x * .6, 4.0)], 1.3, taper=.9)
+    if o > .2:
+        for h, w in ((4.6, 4.3), (5.7, 4.6), (6.7, 3.9)):
+            drop([(-w, h - .3), (-w * .5, h + .1), (0, h - .12), (w * .5, h + .12), (w, h - .28)], 1.1 + .6 * o, taper=.9, dry=.2)
+    lips = [(-2.45, -6.35 + smile * .8), (-1.5, -6.42), (-.5, -6.34), (0, -6.5), (.5, -6.34), (1.5, -6.42), (2.45, -6.35 + smile * .8)]
+    drop([(a * (1 - .2 * y), b * f) for a, b in lips], 2.8 - .3 * y, taper=.5)
+    if hair:
+        F.limb(_hair(hair, young, old), 0)
+    return F
+
+
+def _hair(kind, young, old):
+    """Hair that grows out of the skin along a ragged line and runs to the knot, or the crown, at the back."""
+    H, c = Form(.7, dark=.2 - .28 * old), np.array([0, 3.0 + .55 * young, -1.6])
+    H.ball(c, (7.12 + .35 * young, 7.72 + .4 * young, 8.82))
+    K = np.array([0, 8.4, -9.6])
+    if kind == "knot":
+        H.ball(K + [0, .6, -.9], (2.7, 2.4, 2.5), k=.8)
+    a, thick = unit(K - c), 1.15 - .3 * young
+    e = np.array([1., 0, 0]), np.cross(a, [1., 0, 0]), a
+
+    def turned(x, y, z):
+        return (sum(q * float(w) for q, w in zip((x, y - float(c[1]), z - float(c[2])), v)) for v in e)
+
+    def strands(x, y, z):
+        u, v, t = turned(x, y, z)
+        return np.arctan2(u, v) * 8.5 + .5 * np.sin(t * .5), t
+
+    def grown(x, y, z):
+        u, v, _ = turned(x, y, z)
+        w = np.arctan2(u, v)
+        rag = np.sin(w * 31) * .5 + np.sin(w * 53 + 1) * .3 + np.sin(w * 97 + 2) * .2
+        x = np.abs(x)
+        face = np.sqrt((x / 6.7) ** 2 + ((y + 2.6) / (9.6 + .3 * young)) ** 2 + ((z - 10.2) / 9.4) ** 2) - 1
+        ear = np.sqrt(((x - 7.4) / 2.6) ** 2 + ((y + 1.5) / 3.2) ** 2 + ((z - .1) / 3.1) ** 2) - 1
+        d = _melt(_melt(face, ear * .34, .3), (y + 9.6 + .35 * z) / 14, .2) * 7
+        d = np.clip(d + rag * .5 * np.clip((y - 1) / 4, .15, 1), 0, 1)
+        return thick * d * d * (3 - 2 * d)
+    H.flowing(strands)
+    return H.folded(grown, thick)
+
+
+# ------------------------------------------------------------------ people
+
+def cloth(n=7, deep=2.4, top=112., low=30., drift=.5, seed=0.):
+    """Folds for `Form.folded`: they hang from the height `top` and are deepest at `low`, with round ridges and narrow valleys."""
+    def fn(x, y, z):
+        a = np.arctan2(x, z)
+        f = np.clip((top - y) / (top - low), 0, 1) ** .9
+        u = np.abs(np.sin(a * n / 2 + drift * np.sin(y / 37 + seed) + seed + .5 * np.sin(a * 2 + seed))) ** .7
+        v = np.abs(np.sin(a * n * .85 + seed * 2.1 - y / 90)) ** .8
+        return deep * f * (.75 * u + .25 * v)
+    return fn, deep
+
+
+def person(tall=168., young=0., old=0., hair="knot", smile=.35, look=(0, 0, 0), arms=None, hem=30., coat=.12, folds=7, step=0., wide=1., seed=0.):
+    """Someone standing in a long plain coat, facing the viewer; the origin is on the ground between the feet.
+
+    look    (turn, nod, lean) of the head on its neck
+    arms    for the left and the right of the picture (elbow, wrist, palm normal, shape of the hand), or None to let it hang.
+            Points are given for a grown person: shoulders at (-+15.5, 135), hips at 90, knees at 48, z towards the viewer
+    hem     height of the coat's hem. step: length of the stride. coat: 0 undyed, .12 linen, .4 dark wool
+    young   with tall=92 a child of three. seed: other folds
+    """
+    hh = 22.5 - 4.5 * young                                                                          # height of the head
+    b = (tall - hh * 1.02) / 145.5                                                                    # scale of all below it
+    w, waist = b * wide * (1 + .1 * young), .9 + .15 * young
+    P = lambda x, y, z=0.: np.array([x * w, y * b, z * w])
+    F = Form(4 * b, tall=tall, along=(0, 1, 0), dark=coat)
+    F.bone(P(0, 131, -1), P(0, 106, -.5), 11.4 * w, 12.4 * waist * w, flat=.74)
+    F.bone(P(0, 106, -.5), P(0, 88), 12.4 * waist * w, 15.8 * w, flat=.8)
+    F.bone(P(0, 88), P(0, hem - 4), 15.8 * w, 20.5 * w, flat=.84)
+    F.bone(P(0, 130, -3.4), P(0, 144, -2.6), 8.8 * w, 5.3 * w, k=4 * b)                               # nape and collar
+    for x in (-1, 1):
+        F.bone(P(x * 4, 140, -1.6), P(x * 14.5, 135.5, -1), 4.6 * w, 4.6 * w, k=6 * b)
+        if step:
+            F.bone(P(x * 6, 84), P(x * 8, hem - 6, x * step * .8), 9 * w, 10.5 * w, k=7 * b)
+    fn, deep = cloth(folds, seed=seed)
+    F.folded(lambda x, y, z: fn(x / w, y / b, z / w) * w, deep * w)
+    F.ball(P(0, hem - 40), P(70, 40, 70), edge=.5, k=.6 * b, cut=True)                                # the hem, cut straight
+    body = Form(1.5 * b, tall=tall, along=(0, 1, 0))
+    body.limb(F, 0)
+    for i, x in enumerate((-1, 1)):
+        S = P(x * 15.5, 135.5, -1)
+        E, W, face, shape = (arms and arms[i]) or ((x * 20.5, 109, -3), (x * 21, 85, 4), (-x * .9, 0, -.45), "rest")
+        E, W = P(*E), P(*W)
+        s, d, l1 = Form(2.2 * b, dark=coat), unit(E - W), np.linalg.norm(E - S)
+        s.bone(S, E, 4.9 * w, 4.4 * w, along=S - E, s0=S[1], l0=S[0])                                  # sleeve, its lines go on from the coat
+        s.bone(E, W + d * 1.5 * b, 4.4 * w, 4.7 * w, along=d, s0=S[1] - l1, l0=S[0])
+        s.ball(W - d * 2.6 * b, (3.7 * w, 4 * b, 3.7 * w), axis=-d, k=.5, cut=True)
+        F.limb(s, 3.5 * b)
+        if shape:
+            H = hand(shape, "right" if x < 0 else "left", young=young, old=old, arm=6)
+            H = H.moved(frame(W - E, face), W, b * .98)
+            body.limb(H, 0)
+            for n, q in H.points.items():
+                body.points[("left " if x < 0 else "right ") + n] = q
+        foot, G = P(x * 8.5, 0, x * step), Form(1.2 * b, along=(0, 1, 0), dark=.45)
+        G.bone(P(x * 7.5, hem + 16, x * step * .55), foot + P(0, 9, -2), 5.2 * w, 3.2 * w)
+        G.bone(foot + P(0, 4, -4), foot + P(x * 2.4, 3, 11), 3.5 * w, 2.7 * w, face=(0, 1, 0), flat=.85)
+        body.limb(G, 0)
+    k, M = hh / 22, pose(*look)
+    H = head(hair, smile, young, old, neck=False)
+    n, r = Form(1, along=(0, 1, 0)), 1 - .2 * young
+    n.bone((0, -3, -3.2), (0, -19, -3.4), 3.8 * r, 4.0 * r)
+    H.limb(n, 2)
+    hinge = np.array([0, -9., -4.5])                                                                 # the head turns on its neck
+    body.points["face"] = np.array([0, tall - 12.2 * k, 1.5 * w])
+    body.limb(H.moved(M, body.points["face"] + hinge * k - M @ hinge * k, k), 0)
+    return body
