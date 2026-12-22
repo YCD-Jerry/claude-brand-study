@@ -1,6 +1,8 @@
 # What was measured
 
-Source: one 2000 x 1125 picture from Anthropic's site, supplied by the user (grafting cuts, a trained pear tree and
+## One picture, in numbers
+
+Source: one 2000 x 1125 picture, the cover of "Sharing our current approach to aligning Claude", supplied by the user (grafting cuts, a trained pear tree and
 two rows of circles). Numbers are from the pixels. Statements marked (inferred) are a reading, not a fact.
 
 | part | measured |
@@ -17,7 +19,7 @@ two rows of circles). Numbers are from the pixels. Statements marked (inferred) 
 | engraving | lines follow the length of the branch, swell in shadow, break off towards the light; bare paper is the highlight; outlines are heavier on the shadow side |
 | cropping | stems run off the bottom edge, the last circles off the right edge |
 
-## Why it feels human
+### Why it feels human
 
 - The irregularity has causes: a compass that slipped, a pen that dried, a block that was cut by hand, a sheet
   that was trimmed by eye. Random noise on clean vectors has no cause and looks like a filter.
@@ -25,8 +27,29 @@ two rows of circles). Numbers are from the pixels. Statements marked (inferred) 
   *reading* old knowledge.
 - The three sheets say one thing at three distances: the pattern, the technique, the living result (inferred).
 
-## The wider family
+## The wider family: 232 originals
 
-Descriptions that Anthropic publishes with its illustrations show the same habits (see `sources.md`): two- and
-three-part collages; graph, ledger and pink or blue paper; a single object from the archive (moth, duck, schooner,
-loom, scales, moon, boulder); a drawn line that turns into something else in the next sheet.
+Checked on 2026-12-22 against 232 pictures from Anthropic's articles: 83 led by engravings and line drawings, 113 led
+by photographs and old paper, 36 made of gridded shapes. The first draft of this skill was based on one picture; the
+set corrected it in the points marked (*).
+
+Counted by script over the 196 pictures of the first two groups (straight colour jumps; torn, dark or very low-contrast
+seams are missed, so these are lower bounds):
+
+- 106 have a full-height seam in the exact middle, 17 are cut in thirds, 64 also have a seam at half height.
+- (*) Seams are exact and the fields touch. The trimmed sheets with a gutter in the first reference are an exception.
+
+Seen in the pictures:
+
+- (*) **One drawing crosses the seam and changes there**: a bird goes from black crayon on peach to blue ink on blue, a
+  head from a halftone field to bare paper, a compass card or a protractor over two to four papers.
+- (*) **White on blue.** Photograms of ferns, seaweed and leaves stand next to black drawings again and again.
+- (*) **A field with no subject**: enlarged halftone, marbled endpaper, graph, dot-grid, lined or ledger paper, stone.
+- (*) **Colour is bolder than old paper.** One field may be scarlet, sun yellow, clover green or cobalt; bone, about
+  `#E3D9CD`, is the most frequent neighbour.
+- **Several hands**: fine engraving, thick felt pen, soft pencil and crayon, coarse photocopy.
+- **The exception is cut from flat colour**: one green moth among grey ones, one green dot among grey dots.
+- (*) Key letters are rare. They are there when the borrowed plate had them.
+- Free marks return: a looping pen line, a zigzag star, sine waves, scattered dots, dot lattices with gaps.
+
+Not covered here: photographs, and the gridded transparent shapes of the third group, which are a cleaner sister style.

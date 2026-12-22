@@ -42,13 +42,13 @@ def ammonite(cx, cy, a0, turns, growth, ribs):
 
 
 # ---- the shell, cropped by its own sheet
-with p.panel(6, 6, 1068, 1140, SKY):
-    cx, cy = 560, 590
+with p.panel(0, 0, 1000, 1125, SKY, skew=0, soft=0):
+    cx, cy = 512, 590
     ammonite(cx, cy, 15, 3.62, .158, 25)
 
 # ---- tree rings
-with p.panel(1076, 4, 2010, 626, STRAW):
-    cx, cy = 1540, 316
+with p.panel(1000, 0, 2000, 630, STRAW, skew=0, soft=0):
+    cx, cy = 1500, 316
     base = ellipse(cx + 6, cy + 4, 282, 268, .3, 160)
     wob = 1 + .018 * p.wave(160, 14)
     bark = np.array([cx, cy]) + (base - [cx, cy]) * wob[:, None]
@@ -67,16 +67,16 @@ with p.panel(1076, 4, 2010, 626, STRAW):
     p.ring(cx - 7, cy + 5, 158, 9, BRICK, .9)
 
 # ---- the ledger
-with p.panel(1072, 634, 2006, 1140, BEIGE):
+with p.panel(1000, 630, 2000, 1125, BEIGE, skew=0, soft=0):
     for k in range(8):
-        p.tint_line((1072, 706 + k * 56), (2006, 705 + k * 56), (120, 140, 150), 1.2, .5)
-    for x in (1168, 1176):
-        p.tint_line((x, 634), (x - 2, 1130), w=1.7, alpha=.7)
-    p.writing(1200, 646, 1990, 1120, lead=56, size=15, alpha=.88)
-    for x, y in ((1322, 750), (1640, 862), (1236, 1030)):
+        p.tint_line((1002, 706 + k * 56), (2000, 705 + k * 56), (120, 140, 150), 1.2, .5)
+    for x in (1108, 1116):
+        p.tint_line((x, 632), (x - 2, 1130), w=1.7, alpha=.7)
+    p.writing(1140, 646, 1990, 1120, lead=56, size=15, alpha=.88)
+    for x, y in ((1262, 750), (1600, 862), (1196, 1030)):
         p.bar(x, y, 214, 34, 0, OCHRE, .6)
 
-for t, x, y in (("a", 962, 150), ("b", 1880, 112), ("c", 1120, 1066)):
+for t, x, y in (("a", 892, 150), ("b", 1880, 112), ("c", 1054, 1066)):
     p.label(t, x, y, color=BONE if t == "b" else BUTTER)
 
 p.save(sys.argv[1] if len(sys.argv) > 1 else "memory.jpg")

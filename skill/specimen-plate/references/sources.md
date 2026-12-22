@@ -8,6 +8,7 @@ do not copy them into this repository or trace them.
 
 | date | article | what the picture does |
 |---|---|---|
+| 2026-12-21 | [Sharing our current approach to aligning Claude](https://www.anthropic.com/research/aligning-claude) | the first reference: circles with bars, grafting cuts, a trained pear tree |
 | 2026-12-21 | [Piloting a speed limit on AI self-improvement](https://www.anthropic.com/news/piloting-a-speed-limit) | a drawn line bounces across sky, then turns into even dots on graph paper |
 | 2026-12-21 | [How AI is changing AI research](https://www.anthropic.com/research/ai-changing-ai-research) | photo of hands on a textile machine beside a punch-card loom diagram on blue |
 | 2026-12-17 | [Progress on FlashProve: New features and improved efficiency](https://www.anthropic.com/research/progress-on-flashprove) | silver chain across pencil scribbles, yellow, graph and pink ledger paper |

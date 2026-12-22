@@ -22,6 +22,8 @@
 | collaboration | many hands, one form | honeycomb in stages, rope laid from strands, bell ringers' lines |
 | interpretability | open it and look | flower in section, watch movement laid out, cutaway shell |
 | failure, iteration | the bad ones teach | row of cracked pots and one whole, crooked and straight seedlings |
+| translation | the same thing in another ink | one fern, engraved then as a white photogram; marbled paper |
+| curiosity | one leaves the row | a tray of eggs, one cut from yellow paper, its line wandering off |
 | language | marks that carry a voice | tongue and larynx in section, type sorts, bird tracks |
 | time | the same light, moved | shadow of a stick through a day, hourglass, tide marks |
 | emergence | parts do not know the whole | starlings as dots, crystal growing in a dish, coral |
@@ -31,8 +33,8 @@ The table is a start. Prefer an object that belongs to the user's own story over
 
 ## Traps
 
-- Gears, bulbs, brains, puzzle pieces and circuits are symbols. They tell the reader what to think at once and give
-  them nothing to look at.
+- Gears, bulbs, robots and glowing networks are symbols. They tell the reader what to think at once and give them
+  nothing to look at. An anatomical plate of a head is an object, but it is also the first idea everyone has.
 - A long list of objects is a sticker sheet. One subject, its parts and its pattern.
 - Factual slips show: the moon grows from the right in the northern hemisphere, a convex lens turns the picture
   upside down, seed leaves come before true leaves. Look the thing up before drawing it.

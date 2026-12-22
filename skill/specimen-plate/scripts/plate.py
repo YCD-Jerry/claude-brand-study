@@ -14,7 +14,9 @@ Only needs numpy and Pillow. Units are pixels of the final picture; ink is drawn
 Three kinds of mark, and the difference between them is the style:
   hand     compass, ruled, stroke         slightly wrong every time (seeded)
   engraved tube, lathe, engrave, leaf ... black hatching, light from the upper left
-  machine  bar, dot, ring, square         perfectly regular, flat, see-through colour
+  machine  bar, dot, ring, square, cut    perfectly regular, flat colour
+Fields under them: tile (hard seam, may change the ink colour), panel, torn; and papers: grid, dotted, lined,
+halftone, marble, writing.
 """
 from __future__ import annotations
 
@@ -29,14 +31,18 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "..", "fonts", "IMFellEnglish-Italic.woff")
 
-# Papers (the ground and the panels)
-BEIGE, BONE, SAGE = (202, 196, 177), (222, 215, 196), (162, 189, 166)
-ROSE, SKY, STRAW = (196, 154, 154), (157, 176, 184), (212, 190, 139)
-CLAY, SLATE, LILAC = (205, 151, 122), (116, 134, 140), (178, 170, 192)
-# Accents (bars, dots, squares)
+# Papers. The quiet ones carry the drawing; a plate has at most one loud one.
+BEIGE, BONE, IVORY, STRAW = (202, 196, 177), (227, 217, 205), (246, 245, 239), (236, 214, 160)
+SAGE, MINT, OLIVE, ICE = (162, 189, 166), (188, 209, 202), (121, 140, 94), (197, 210, 226)
+SKY, SLATE, LILAC, KRAFT = (157, 176, 184), (116, 134, 140), (204, 202, 222), (165, 137, 97)
+ROSE, MAUVE, PEACH, AMBER = (196, 154, 154), (173, 99, 124), (235, 167, 114), (239, 172, 85)
+CORAL, SCARLET, SUN, CLOVER = (224, 109, 102), (246, 78, 74), (253, 218, 89), (86, 167, 90)
+AZURE, CYANOTYPE, VIOLET, NIGHT = (108, 154, 204), (39, 91, 153), (91, 70, 138), (36, 31, 30)
+# Accents (bars, dots, cut paper)
 LEAF, OCHRE, BRICK, INDIGO = (138, 177, 146), (237, 186, 58), (196, 88, 62), (74, 98, 146)
 BUTTER = (243, 207, 128)
-INK, SEPIA = (24, 22, 20), (92, 66, 44)
+# Inks. CHALK is for dark papers: white plants on CYANOTYPE, white lines on NIGHT.
+INK, SEPIA, CHALK, COBALT = (24, 22, 20), (92, 66, 44), (236, 234, 224), (26, 74, 196)
 
 SS = 2  # ink supersampling
 
@@ -96,9 +102,9 @@ class Plate:
         self.R = np.random.default_rng(zlib.crc32(str(seed).encode()))
         self.ground = Image.new("RGB", (w, h), paper)
         self.ink = Image.new("L", (w * SS, h * SS), 0)
+        self.inks = Image.new("RGB", (w, h), INK)    # the ink colour at every point
         self.d = ImageDraw.Draw(self.ink)
         self.over = []           # machine marks: (mask, colour, alpha on paper, alpha on ink)
-        self._clip = None
 
     # ------------------------------------------------------------ random help
 
@@ -118,19 +124,33 @@ class Plate:
 
     # ------------------------------------------------------------ panels
 
+    def tile(self, x0, y0, x1, y1, color, ink=None):
+        """A hard-edged field, given in fractions of the picture: tile(0, 0, .5, 1, BONE) is the left half.
+
+        It changes the paper, and with `ink` the ink colour, but it does not crop. So one drawing made afterwards runs
+        across the seam and turns from black on paper into white on blue at the exact edge.
+        """
+        box = (round(x0 * self.w), round(y0 * self.h), round(x1 * self.w), round(y1 * self.h))
+        self.ground.paste(color, box)
+        self.inks.paste(ink or INK, box)
+        return box
+
     @contextmanager
-    def panel(self, x0, y0, x1, y1, color=SAGE, skew=5, soft=1.2):
-        """A sheet of tinted paper. Its corners are nudged, so nothing is square. Ink drawn inside is cropped."""
+    def panel(self, x0, y0, x1, y1, color=SAGE, skew=5, soft=1.2, ink=None):
+        """A trimmed sheet in pixels, its corners nudged off square. Ink drawn inside is cropped to it.
+
+        With `skew=0, soft=0` it is a hard-edged field that still crops.
+        """
         c = [(x0 + self.r(skew * .5), y0 + self.r(skew)), (x1 + self.r(skew * .5), y0 + self.r(skew)),
              (x1 + self.r(skew * .5), y1 + self.r(skew)), (x0 + self.r(skew * .5), y1 + self.r(skew))]
         edge = []
         for a, b in zip(c, c[1:] + c[:1]):
             P = catmull([a, b], 14)
-            edge.append((P + normals(P) * (self.wave(len(P), 9) * .7)[:, None])[:-1])
-        yield from self._sheet(np.vstack(edge), color, soft)
+            edge.append((P + normals(P) * (self.wave(len(P), 9) * min(.7, skew))[:, None])[:-1])
+        yield from self._sheet(np.vstack(edge), color, soft, ink)
 
     @contextmanager
-    def torn(self, pts, color=SKY, rough=5):
+    def torn(self, pts, color=SKY, rough=5, ink=None):
         """A torn scrap with outline `pts`: a ragged edge with a pale core showing."""
         P = catmull(list(pts) + [pts[0]], 4)
         n = len(P)
@@ -140,7 +160,7 @@ class Plate:
         lip = P + normals(P) * (np.abs(self.wave(n, 5)) * rough * .9 + 1)[:, None] * self._outward(P)
         pale = tuple(int(v + (244 - v) * .6) for v in self.paper)
         self.ground.paste(pale, mask=self._mask(lip, 1.0))
-        yield from self._sheet(P, color, .7)
+        yield from self._sheet(P, color, .7, ink)
 
     @staticmethod
     def _outward(P):
@@ -153,9 +173,10 @@ class Plate:
         m = m.resize((self.w, self.h), Image.BOX)
         return m.filter(ImageFilter.GaussianBlur(soft)) if soft else m
 
-    def _sheet(self, poly, color, soft):
+    def _sheet(self, poly, color, soft, ink=None):
         mask = self._mask(poly, soft)
         self.ground.paste(color, mask=mask)
+        self.inks.paste(ink or INK, mask=mask.point(lambda v: 255 * (v > 127)))
         big = mask.resize((self.w * SS, self.h * SS), Image.BILINEAR)
         outer, self.ink = self.ink, Image.new("L", self.ink.size, 0)
         self.d = ImageDraw.Draw(self.ink)
@@ -178,8 +199,11 @@ class Plate:
         """Erase ink under an outline, so a nearer object hides what is behind it."""
         self._poly(poly, 0)
 
-    def stroke(self, pts, w=2.2, taper=.35, wob=.7, dry=0.0, smooth_path=True, press=.3):
-        """One pen stroke. `dry` 0..1 is how often the pen runs out; `taper` thins both ends."""
+    def stroke(self, pts, w=2.2, taper=.35, wob=.7, dry=0.0, smooth_path=True, press=.3, grain=0.0):
+        """One pen stroke. `dry` 0..1 is how often the pen runs out; `taper` thins both ends.
+
+        `grain` 0..1 changes the pen for a crayon or soft pencil: the paper shows through the line.
+        """
         P = catmull(pts) if smooth_path else np.asarray(pts, float)
         n = len(P)
         if n < 2:
@@ -206,7 +230,7 @@ class Plate:
                 j += 1
             if j - i > 1:
                 a, b, k = P[i:j], N[i:j], half[i:j]
-                self._poly(np.vstack([a + b * k, (a - b * k)[::-1]]))
+                self._poly(np.vstack([a + b * k, (a - b * k)[::-1]]), int(255 - 158 * grain))
             i = j
 
     def compass(self, cx, cy, r, w=2.6, dry=None, gap=0):
@@ -227,6 +251,45 @@ class Plate:
         u = (b - a) / max(np.hypot(*(b - a)), 1e-6)
         a, b = a - u * self.r(0, over), b + u * self.r(0, over)
         self.stroke([a + self.r(1.2), b + self.r(1.2)], w, taper=.04, wob=.35, dry=dry)
+
+    def crayon(self, poly, dark=.6, angle=.9, w=7, layers=2):
+        """Fill a shape with soft pencil or crayon, stroke beside stroke. `dark` 0..1."""
+        Q = np.asarray(poly, float)
+        keep, self.ink = self.ink, Image.new("L", self.ink.size, 0)
+        self.d = ImageDraw.Draw(self.ink)
+        c, size = (Q.min(0) + Q.max(0)) / 2, float(np.hypot(*(Q.max(0) - Q.min(0)))) / 2 + w
+        for k in range(layers):
+            a = angle + k * .5
+            u, v = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
+            t = -size
+            while t < size:
+                m = c + v * t
+                self.stroke([m - u * size, m + v * self.r(3), m + u * size], w * self.r(.7, 1.3), taper=0, wob=1.2,
+                            grain=float(np.clip(1.12 - dark * .9 + self.r(.1), 0, 1)))
+                t += w * self.r(.6, 1.25) * (1.5 - dark * .8)
+        m = Image.new("L", keep.size, 0)
+        ImageDraw.Draw(m).polygon([(float(x) * SS, float(y) * SS) for x, y in Q], fill=255)
+        keep.paste(self.ink, mask=m)
+        self.ink = keep
+        self.d = ImageDraw.Draw(self.ink)
+
+    def scribble(self, pts, w=3, loops=0, size=60, **kw):
+        """A free line through `pts` that never lifts. With `loops` it curls round itself on the way."""
+        P = catmull(pts, 4)
+        if loops:
+            t = np.linspace(0, 1, len(P))
+            a = 2 * math.pi * loops * t + self.wave(len(P), len(P) / (loops * 2 + 1)) * 1.1
+            k = size * np.minimum(1, np.minimum(t, 1 - t) * 6) * (1 + .35 * self.wave(len(P), len(P) / (loops + 1)))
+            P = P + np.stack([np.cos(a), np.sin(a)], 1) * k[:, None]
+        self.stroke(P, w, taper=.02, wob=.6, smooth_path=False, **kw)
+
+    def burst(self, cx, cy, r0, r1, n=16, w=3, **kw):
+        """A hand-drawn zigzag star, no two spikes alike."""
+        P = [(cx + math.cos(a) * r, cy + math.sin(a) * r) for i in range(n * 2 + 1)
+             for a, r in [(math.pi * i / n + self.r(.07), (r1 if i % 2 else r0) * self.r(.82, 1.18))]]
+        P[-1] = P[0]
+        for a, b in zip(P, P[1:]):
+            self.stroke([a, b], w, taper=0, wob=.5, **kw)
 
     # ------------------------------------------------------------ engraved marks
 
@@ -467,6 +530,66 @@ class Plate:
                     v, n = v + pitch + self.r(.6), n + 1
         self._tint(go, color, alpha)
 
+    def dotted(self, x0, y0, x1, y1, pitch=38, color=(150, 150, 170), alpha=.75, r=1.7):
+        """Dot-grid notebook paper."""
+        self._tint(lambda d, s: [d.ellipse([(x - r) * s, (y - r) * s, (x + r) * s, (y + r) * s], fill=255)
+                                 for x in np.arange(x0 + pitch * .6, x1 - r, pitch)
+                                 for y in np.arange(y0 + pitch * .6, y1 - r, pitch)], color, alpha, .3)
+
+    def lined(self, x0, y0, x1, y1, lead=46, color=(126, 158, 184), margin=(206, 120, 120), alpha=.6):
+        """Ruled notebook or ledger paper, with a double margin line when `margin` is a colour."""
+        def rules(d, s):
+            y = y0 + lead * 1.6
+            while y < y1 - 3:
+                d.line([(x0 * s, (y + self.r(.8)) * s), ((x1 - 1) * s, (y + self.r(.8)) * s)], fill=255, width=round(1.3 * s))
+                y += lead
+        self._tint(rules, color, alpha)
+        if margin:
+            x = x0 + (x1 - x0) * .1
+            for off in (0, 7):
+                self.tint_line((x + off, y0 + 1), (x + off - 1, y1 - 1), margin, 1.6, .7)
+
+    def halftone(self, x0, y0, x1, y1, pitch=11, color=(70, 58, 52), size=.62, alpha=.8, angle=45):
+        """The dot screen of an enlarged newspaper picture. A sheet of it is a quiet neighbour for a drawing."""
+        x0, y0, x1, y1 = (int(round(v)) for v in (x0, y0, x1, y1))
+        W, H = (x1 - x0) * SS, (y1 - y0) * SS
+        X, Y = np.meshgrid(np.arange(W, dtype=np.float32) / SS, np.arange(H, dtype=np.float32) / SS)
+        a = math.radians(angle)
+        u = (X * math.cos(a) + Y * math.sin(a)) / pitch
+        v = (-X * math.sin(a) + Y * math.cos(a)) / pitch
+        d = np.hypot(u - np.round(u), v - np.round(v)) * 2
+        r = size * (.66 + .5 * self.field(W, H, 520)) + (self.field(W, H, 5) - .5) * .3
+        m = Image.fromarray((np.clip((r - d) * pitch * .45 + .5, 0, 1) * 255).astype(np.uint8)).resize((x1 - x0, y1 - y0), Image.BOX)
+        m = np.asarray(m.filter(ImageFilter.GaussianBlur(.6)), np.float32) * alpha
+        self.ground.paste(color, (x0, y0), Image.fromarray(m.astype(np.uint8)))
+
+    def marble(self, x0, y0, x1, y1, colors=(STRAW, (22, 92, 158), SUN, (170, 188, 184)), drops=420, combs=16):
+        """Marbled endpaper: drops of colour on water, then drawn through with a comb. First colour is the ground."""
+        x0, y0, x1, y1 = (int(round(v)) for v in (x0, y0, x1, y1))
+        W, H = x1 - x0, y1 - y0
+        X, Y = (g.astype(np.float32) for g in np.meshgrid(np.arange(W), np.arange(H)))
+        for _ in range(combs):                                   # undo the strokes, last one first
+            cx, cy, a = self.r(0, W), self.r(0, H), self.r(0, 2 * math.pi)
+            if self.R.random() < .45:                            # a swirl
+                q = np.hypot(X - cx, Y - cy)
+                t = self.r(1.2, 3.2) * self.R.choice([-1, 1]) * np.exp(-q / self.r(70, 210))
+                c, s = np.cos(t), np.sin(t)
+                X, Y = cx + (X - cx) * c - (Y - cy) * s, cy + (X - cx) * s + (Y - cy) * c
+            else:                                                # a straight stroke
+                q = np.abs((X - cx) * -math.sin(a) + (Y - cy) * math.cos(a))
+                k = self.r(90, 280) * np.exp(-q / self.r(14, 60))
+                X, Y = X - k * math.cos(a), Y - k * math.sin(a)
+        X += (self.field(W, H, 46) - .5) * 16
+        Y += (self.field(W, H, 46) - .5) * 16
+        idx = np.zeros((H, W), np.uint8)
+        for i in range(drops):
+            cx, cy, r = self.r(-W * .3, W * 1.3), self.r(-H * .3, H * 1.3), self.r(5, 20) + self.R.exponential(15)
+            q = (X - cx) ** 2 + ((Y - cy) * self.r(.8, 1.25)) ** 2
+            idx[q < r * r] = 1 + i % (len(colors) - 1)
+            idx[q < (r * self.r(.45, .85)) ** 2] = 0 if i % 3 else 1 + (i + 1) % (len(colors) - 1)
+        im = Image.fromarray(np.array(colors, np.uint8)[idx]).filter(ImageFilter.GaussianBlur(.8))
+        self.ground.paste(im, (x0, y0))
+
     def writing(self, x0, y0, x1, y1, lead=30, color=SEPIA, alpha=.5, size=9):
         """Lines of old handwriting that cannot be read. It is texture; never fake a real document with it."""
         def go(d, s):
@@ -537,6 +660,14 @@ class Plate:
     def ring(self, x, y, r=40, thick=6, color=OCHRE, alpha=.95):
         self._over(lambda d: d.ellipse([(x - r) * 4, (y - r) * 4, (x + r) * 4, (y + r) * 4], outline=255, width=thick * 4),
                    color, alpha, .5)
+
+    def cut(self, poly, color=SCARLET, alpha=.98, cover=True):
+        """A shape cut from coloured paper, for the one thing that differs.
+
+        It hides the ink under it; with `cover=False` the ink prints on top of it.
+        """
+        q = [(float(x) * 4, float(y) * 4) for x, y in poly]
+        self._over(lambda d: d.polygon(q, fill=255), color, alpha, -1 if cover else 0)
 
     def square(self, x, y, side=40, color=OCHRE, alpha=.92):
         self._over(lambda d: d.rectangle([x * 4, y * 4, (x + side) * 4, (y + side) * 4], fill=255), color, alpha, .3)
@@ -630,12 +761,15 @@ class Plate:
         ink = np.asarray(a, np.float32)[..., None] / 255 * .97
 
         g = np.asarray(self.ground, np.float32)
-        col = np.broadcast_to(np.array(INK, np.float32), g.shape).copy()
+        col = np.asarray(self.inks, np.float32).copy()
         for m, c, pa, ia in self.over:
             m = np.asarray(m, np.float32)[..., None] / 255
             c = np.array(c, np.float32)
             g += (c - g) * m * pa
-            col += (c * .62 - col) * m * ia
+            if ia < 0:                                            # opaque: the ink below is covered
+                ink = ink * (1 - m * pa)
+            else:
+                col += (c * .62 - col) * m * ia
         g += self._paper()[..., None] * np.array([1, 1, 1.05], np.float32)
         out = g * (1 - ink) + col * ink
         return Image.fromarray(out.clip(0, 255).astype(np.uint8))
