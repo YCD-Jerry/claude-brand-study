@@ -8,6 +8,7 @@ Why Anthropic/Claude's films and visual identity feel warm and human, and how to
 - `skill/specimen-plate/` - a skill that turns any topic into a collage plate in the manner of old scientific engravings, drawn in Python (install to `~/.claude/skills/specimen-plate`)
 - `plates/earth/` - an article illustration made with specimen-plate: the globe from outside, cut open, and underfoot (`python3 plates/earth/earth.py`)
 - `plates/cosmos/` - the same subject at a larger scale: galaxy, planets, earth, and someone at a telescope (`python3 plates/cosmos/cosmos.py`)
+- `plates/pace-the-frontier/` - three illustrations for Dario Amodei's essay [We Must Pace the Frontier](https://darioamodei.com/post/we-must-pace-the-frontier): dividers at the edge of a map, a marked bee, two clocks on one beam
 - `skill/human-warmth/` - the Claude skill (install to `~/.claude/skills/human-warmth`); `skill/motion-lab-SKILL.md` shows how motion-lab loads it
 
 Open items: the brand's one word, material world, motif and palette (`skill/human-warmth/references/user-brand.md`).
