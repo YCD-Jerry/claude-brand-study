@@ -10,6 +10,7 @@ publications of the 1850s. Check again before commercial use.
 | `sea`, `cloud` | Gustave Le Gray, An Effect of the Sun, Normandy, about 1856, its lower and upper part | [Cleveland Museum of Art 1987.54](https://clevelandart.org/art/1987.54) | CC0 |
 | `breakers` | Auguste Lepère, The Breaking Waves, Tide of September 1901, colour woodcut, the waves without the boat | [Cleveland Museum of Art 1949.526](https://clevelandart.org/art/1949.526) | CC0 |
 | `storm` | Johan Christian Clausen Dahl, Norwegian Seacoast During a Storm, 1819, etching, the right half (upright) | [Cleveland Museum of Art 2022.249](https://clevelandart.org/art/2022.249) | CC0 |
+| `fern` | Frank Meadow Sutcliffe, Untitled (Fern Study), late 1870s, the lower left part | [Cleveland Museum of Art 1988.238](https://clevelandart.org/art/1988.238) | CC0 |
 | `weave` | silk with double-headed eagles, Iran or Iraq | [Cleveland Museum of Art 1953.434](https://clevelandart.org/art/1953.434) | CC0 |
 | `stars` | a star field in the infrared | [NASA PIA14096](https://images.nasa.gov/details/PIA14096) | NASA media, credit NASA/JPL-Caltech |
 | `wake` | cloud waves behind Possession Island and East Island, southern Indian Ocean, 28 January 2014 | [NASA iss038e036501](https://images.nasa.gov/details/iss038e036501) | NASA media |

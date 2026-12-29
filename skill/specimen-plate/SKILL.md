@@ -81,7 +81,7 @@ p.save("my-topic.png")
 | `net(p, box, step, warp)`, `lens(x, y, r)` | coordinate lines like a photocopied chart, bent by any function of points |
 | from `plate` | `p.scribble` pen line, `p.crayon` scribbled square, `p.torn` torn paper, `p.marble`, `p.writing`, `p.keep_clean(*box)` no flecks here |
 
-Materials: `sky cloud storm sea breakers ocean stars wake dunes weave isotherm winds pilot`. `scripts/collage.py` has every option; `examples/` five collages (`measured kept near
+Materials: `sky cloud storm sea breakers ocean stars wake dunes fern weave isotherm winds pilot`. `scripts/collage.py` has every option; `examples/` five collages (`measured kept near
 through` and the plate in `plates/dark-matter`) and sixteen engraved plates. Look at three before you write code.
 
 ## Checklist

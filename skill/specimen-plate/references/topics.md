@@ -21,6 +21,7 @@
 | the end of history | the quarrel dies down; or: the sentence is closed, the matter is not | a damped wave over a storm, a cloud and bare paper; a full stop that is a hole with the sea in it |
 | mathematics | endless parts, one page; or: a regular rule, an irregular rest | the plate itself halved again and again; the numbers in rows, open at the primes |
 | greatness | small, and all around it moves; or: many small efforts, one form | a disc on an island that sets the clouds in waves; 3652 pen strokes that make a circle |
+| green, a colour | what the leaf gives back; or: there from afar, gone close by | three rays reach the leaves, one returns; yellow discs on blue, smaller from field to field |
 | a limit | free, then held | a loose pen line; one of the covers did this, find your own |
 
 Everything below is for engraved plates (`engraving.md`).
