@@ -18,6 +18,7 @@
 | fate, a decision | one way behind, many ahead; or: the same moments, read either way | a pen line that parts into equal arcs; one disc at three heights |
 | birth | was part of another, now itself; or: many come down to one, one becomes many | a round piece cut from cloth, its hole, a thread; discs halving above a seam and doubling below |
 | social classes | the middle goes, the ends stay; or: the layers are only ink | one ladder four times, losing rungs from the middle; five bands over one picture, an opening without ink |
+| the end of history | the quarrel dies down; or: the sentence is closed, the matter is not | a damped wave over a storm, a cloud and bare paper; a full stop that is a hole with the sea in it |
 | a limit | free, then held | a loose pen line; one of the covers did this, find your own |
 
 Everything below is for engraved plates (`engraving.md`).

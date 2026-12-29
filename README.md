@@ -12,6 +12,7 @@ Why Anthropic/Claude's films and visual identity feel warm and human, and how to
 - `plates/fate/` - deciding the fate of humanity, two plates: `courses` (one line led here, many go on) and `horizon` (from the left it rises, from the right it sets)
 - `plates/birth/` - the birth of a life, two plates: `cut-from` (a piece of another, and from now on itself) and `one` (64 ancestors come down to one, and from it the cells begin)
 - `plates/strata/` - the classes of a future society, two plates: `ladder` (bottom and top remain, the way between goes) and `same-ground` (the layers are printed on, beneath them is one)
+- `plates/end-of-history/` - the end of history, two plates: `still` (the quarrel dies down until the line lies still) and `full-stop` (the sentence is closed, through the stop the sea goes on)
 - `plates/pace-the-frontier/` - three illustrations for Dario Amodei's essay [We Must Pace the Frontier](https://darioamodei.com/post/we-must-pace-the-frontier): dividers at the edge of a map, a marked bee, two clocks on one beam
 - `plates/making-shelter-line/` - three illustrations about how the rhythm game [Shelter line](https://github.com/YCD-Jerry/shelter-line) was made: the taps on a pinned barrel, one carp by seven hands, 21 rounds as a nautilus. One blue line runs through all three
 - `skill/human-warmth/` - the Claude skill (install to `~/.claude/skills/human-warmth`); `skill/motion-lab-SKILL.md` shows how motion-lab loads it
