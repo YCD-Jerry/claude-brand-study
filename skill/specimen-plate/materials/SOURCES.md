@@ -13,6 +13,8 @@ publications of the 1850s. Check again before commercial use.
 | `fern` | Frank Meadow Sutcliffe, Untitled (Fern Study), late 1870s, the lower left part | [Cleveland Museum of Art 1988.238](https://clevelandart.org/art/1988.238) | CC0 |
 | `weave` | silk with double-headed eagles, Iran or Iraq | [Cleveland Museum of Art 1953.434](https://clevelandart.org/art/1953.434) | CC0 |
 | `stars` | a star field in the infrared | [NASA PIA14096](https://images.nasa.gov/details/PIA14096) | NASA media, credit NASA/JPL-Caltech |
+| `moon` | the full moon from Apollo 11, 21 July 1969, square, the disc touches the edges: use it with `through=[disc(...)]` | [NASA as11-44-6667](https://images.nasa.gov/details/as11-44-6667) | NASA media |
+| `craters` | the lunar near side from Apollo 16, April 1972 | [NASA as16-120-19237](https://images.nasa.gov/details/as16-120-19237) | NASA media |
 | `wake` | cloud waves behind Possession Island and East Island, southern Indian Ocean, 28 January 2014 | [NASA iss038e036501](https://images.nasa.gov/details/iss038e036501) | NASA media |
 | `dunes` | dunes on the border of Saudi Arabia and Oman | [NASA iss069e010869](https://images.nasa.gov/details/iss069e010869) | NASA media |
 | `ocean` | internal waves, Indian Ocean, 1991 | [NASA S44-79-077](https://images.nasa.gov/details/S44-79-077) | NASA media |
