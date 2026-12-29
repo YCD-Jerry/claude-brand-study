@@ -12,7 +12,7 @@ publications of the 1850s. Check again before commercial use.
 | `storm` | Johan Christian Clausen Dahl, Norwegian Seacoast During a Storm, 1819, etching, the right half (upright) | [Cleveland Museum of Art 2022.249](https://clevelandart.org/art/2022.249) | CC0 |
 | `weave` | silk with double-headed eagles, Iran or Iraq | [Cleveland Museum of Art 1953.434](https://clevelandart.org/art/1953.434) | CC0 |
 | `stars` | a star field in the infrared | [NASA PIA14096](https://images.nasa.gov/details/PIA14096) | NASA media, credit NASA/JPL-Caltech |
-| `wake` | cloud waves behind an island | [NASA iss038e036501](https://images.nasa.gov/details/iss038e036501) | NASA media |
+| `wake` | cloud waves behind Possession Island and East Island, southern Indian Ocean, 28 January 2014 | [NASA iss038e036501](https://images.nasa.gov/details/iss038e036501) | NASA media |
 | `dunes` | dunes on the border of Saudi Arabia and Oman | [NASA iss069e010869](https://images.nasa.gov/details/iss069e010869) | NASA media |
 | `ocean` | internal waves, Indian Ocean, 1991 | [NASA S44-79-077](https://images.nasa.gov/details/S44-79-077) | NASA media |
 | `isotherm` | isothermal chart, 1859 | [Library of Congress 98688327](https://www.loc.gov/item/98688327/) | published in the USA before 1929 |
