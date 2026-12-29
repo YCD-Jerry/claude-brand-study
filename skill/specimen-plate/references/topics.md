@@ -1,5 +1,32 @@
 # From a topic to a plate
 
+## As a relation (collage, the default)
+
+| topic | the relation, plainly | what the picture does |
+|---|---|---|
+| dark matter | every line goes round a place where nothing is seen | a net, straight on paper, bent in the sky |
+| memory | the whole was there; equal samples are left | a picture, then the same seen through openings |
+| attention | one of many, then only this one | a chart of equal roses, one enlarged, one disc on both |
+| evaluation | equal marks on uneven ground; one does not fit | one field, a lattice of discs |
+| a standard | the same on every ground | six materials, one wave |
+| translation | same place, another surface | one map in three inks and screens |
+| learning | the scatter gets smaller | the same dots, three times, nearer to a line each time |
+| scale | the pattern holds, the size does not | one texture at three enlargements |
+| privacy | present, and covered | a page of writing, squares over it, all the same |
+| consensus | many lines, one crossing | lines from every edge through one point, one field |
+| uncertainty | the further, the wider | one line that becomes a fan |
+| fate, a decision | one way behind, many ahead; or: the same moments, read either way | a pen line that parts into equal arcs; one disc at three heights |
+| birth | was part of another, now itself; or: many come down to one, one becomes many | a round piece cut from cloth, its hole, a thread; discs halving above a seam and doubling below |
+| social classes | the middle goes, the ends stay; or: the layers are only ink | one ladder four times, losing rungs from the middle; five bands over one picture, an opening without ink |
+| the end of history | the quarrel dies down; or: the sentence is closed, the matter is not | a damped wave over a storm, a cloud and bare paper; a full stop that is a hole with the sea in it |
+| mathematics | endless parts, one page; or: a regular rule, an irregular rest | the plate itself halved again and again; the numbers in rows, open at the primes |
+| greatness | small, and all around it moves; or: many small efforts, one form | a disc on an island that sets the clouds in waves; 3652 pen strokes that make a circle |
+| green, a colour | what the leaf gives back; or: there from afar, gone close by | three rays reach the leaves, one returns; yellow discs on blue, smaller from field to field |
+| a great goal, the moon | far away, and everything here turns to it; or: from here it is a small disc, from there we are | pen strokes that agree the more the nearer they are; ground and disc change places |
+| a limit | free, then held | a loose pen line; one of the covers did this, find your own |
+
+Everything below is for engraved plates (`engraving.md`).
+
 No people act in these plates. The human part is what somebody left: in the line, on the thing, on the page. Four roads, in the
 order in which to try them.
 
