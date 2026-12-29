@@ -15,6 +15,7 @@
 | privacy | present, and covered | a page of writing, squares over it, all the same |
 | consensus | many lines, one crossing | lines from every edge through one point, one field |
 | uncertainty | the further, the wider | one line that becomes a fan |
+| fate, a decision | one way behind, many ahead; or: the same moments, read either way | a pen line that parts into equal arcs; one disc at three heights |
 | a limit | free, then held | a loose pen line; one of the covers did this, find your own |
 
 Everything below is for engraved plates (`engraving.md`).

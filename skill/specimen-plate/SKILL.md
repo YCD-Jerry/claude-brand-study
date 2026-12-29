@@ -34,7 +34,7 @@ plant, a specimen, a print, or on request.
 | comes nearer, or goes away | choice, attention, scale | two | `near` |
 | sets two or three aspects side by side | a thing and its diagram, tool and use | two, three, one and two | |
 | runs one line or thing through all | a standard, a chain, transfer | strips, four, six | `through` |
-| repeats one picture, each time altered | versions, languages, points of view | three, strips, six | |
+| repeats one picture, each time altered | versions, languages, points of view | three, strips, six | `../../plates/fate` (`horizon`) |
 | puts a picture in a picture | context, focus, a record of something | one or two with `inset` | |
 
 Counted in 109 covers of April to December 2026: one field 27, two 46, three 23, four and more 13. **Two halves are common, not the rule**, and
