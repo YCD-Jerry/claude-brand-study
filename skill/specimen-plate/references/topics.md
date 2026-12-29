@@ -16,6 +16,7 @@
 | consensus | many lines, one crossing | lines from every edge through one point, one field |
 | uncertainty | the further, the wider | one line that becomes a fan |
 | fate, a decision | one way behind, many ahead; or: the same moments, read either way | a pen line that parts into equal arcs; one disc at three heights |
+| birth | was part of another, now itself; or: many come down to one, one becomes many | a round piece cut from cloth, its hole, a thread; discs halving above a seam and doubling below |
 | a limit | free, then held | a loose pen line; one of the covers did this, find your own |
 
 Everything below is for engraved plates (`engraving.md`).
