@@ -5,10 +5,10 @@ Why Anthropic/Claude's films and visual identity feel warm and human, and how to
 - Live report page: https://claude.ai/artifact/TKvoTyZLkADhY7fHrLpwS8 (also `report/index.html`)
 - `notes/film-notes.md` - frame-by-frame breakdowns of Sonnet 5.5, Opus 5.5, the IPO film, Keep thinking, Hard questions, Super Bowl, F1 (measured cut times, sampled colours)
 - `research/` - 13 research-track summaries and raw findings with source URLs (fact-check stage incomplete: shared search quota ran out)
-- `skill/specimen-plate/` - a skill that turns any topic into a collage plate in the manner of old scientific engravings, with plants, things and the traces people leave on them, drawn in Python (install to `~/.claude/skills/specimen-plate`)
+- `skill/specimen-plate/` - a skill that turns any topic into an abstract collage plate: found photographs, charts and papers with one exact sign on them; engraved plates of plants and things are its second way. Python, no image model (install to `~/.claude/skills/specimen-plate`)
 - `plates/earth/` - an article illustration made with specimen-plate: the globe from outside, cut open, and underfoot (`python3 plates/earth/earth.py`)
 - `plates/cosmos/` - the same subject at a larger scale: galaxy, planets, earth, and someone at a telescope (`python3 plates/cosmos/cosmos.py`)
-- `plates/dark-matter/` - dark matter as a pear bough: bent by six pears, of which one can be seen (`python3 plates/dark-matter/dark_matter.py`)
+- `plates/dark-matter/` - every line goes round a place where nothing can be seen; the first plate of the collage way (`python3 plates/dark-matter/dark_matter.py`)
 - `plates/pace-the-frontier/` - three illustrations for Dario Amodei's essay [We Must Pace the Frontier](https://darioamodei.com/post/we-must-pace-the-frontier): dividers at the edge of a map, a marked bee, two clocks on one beam
 - `plates/making-shelter-line/` - three illustrations about how the rhythm game [Shelter line](https://github.com/YCD-Jerry/shelter-line) was made: the taps on a pinned barrel, one carp by seven hands, 21 rounds as a nautilus. One blue line runs through all three
 - `skill/human-warmth/` - the Claude skill (install to `~/.claude/skills/human-warmth`); `skill/motion-lab-SKILL.md` shows how motion-lab loads it

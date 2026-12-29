@@ -1,5 +1,24 @@
 # From a topic to a plate
 
+## As a relation (collage, the default)
+
+| topic | the relation, plainly | what the picture does |
+|---|---|---|
+| dark matter | every line goes round a place where nothing is seen | a net, straight on paper, bent in the sky |
+| memory | the whole was there; equal samples are left | a picture, then the same seen through openings |
+| attention | one of many, then only this one | a chart of equal roses, one enlarged, one disc on both |
+| evaluation | equal marks on uneven ground; one does not fit | one field, a lattice of discs |
+| a standard | the same on every ground | six materials, one wave |
+| translation | same place, another surface | one map in three inks and screens |
+| learning | the scatter gets smaller | the same dots, three times, nearer to a line each time |
+| scale | the pattern holds, the size does not | one texture at three enlargements |
+| privacy | present, and covered | a page of writing, squares over it, all the same |
+| consensus | many lines, one crossing | lines from every edge through one point, one field |
+| uncertainty | the further, the wider | one line that becomes a fan |
+| a limit | free, then held | a loose pen line; one of the covers did this, find your own |
+
+Everything below is for engraved plates (`engraving.md`).
+
 No people act in these plates. The human part is what somebody left: in the line, on the thing, on the page. Four roads, in the
 order in which to try them.
 

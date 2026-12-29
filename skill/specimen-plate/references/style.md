@@ -1,5 +1,28 @@
 # What was measured
 
+## 109 covers, April to December 2026
+
+Seen one by one on 2026-12-29: the newest 120 covers of Anthropic's articles without repeats, less 11 screenshots, charts and portraits. Counted by eye,
+so a few could be put elsewhere.
+
+| fields | covers | |
+|---|---|---|
+| one, with or without a picture in it | 27 | 25 % |
+| two | 46 | 42 % |
+| three | 23 | 21 % |
+| four and more, up to six | 13 | 12 % |
+
+- **What two fields do** varies: two aspects of one thing (a machine and its diagram), one thing across both, a change, an exchange. A first reading that
+  took "left turns into right" for the rule came from a single cover, and was wrong.
+- **Things do appear**: key, wrench, scales, compass, flower, duck. But as found pictures, cut out, one sign among others. Roughly a quarter of the covers show no
+  thing at all, only lines, discs, squares and paper.
+- **What returns**: graph, ledger and chart paper; discs in rows; one line or chain through several fields; squares; sky, sea and mountain; halftone.
+- **The sign follows the article.** Dark matter: field lines, a ring like the magnet of the experiment, a wave through both (inferred from the text).
+- **Colour**, from the pixels in OKLCH: mean chroma .05, two families of hue in the middle case. Strong colour (chroma over .12) covers more than 15 % of the
+  picture in 21 of 76 covers up to October, in 3 of 33 since November.
+- Compared with the engraved plates of this skill the mean chroma is the same. The difference is where colour lies: there in the material, here on things.
+- **Fullness**: of 24 covers of November and December, 38 % of the area is quiet (median); of our 18 plates 66 %.
+
 ## One picture, in numbers
 
 Source: one 2000 x 1125 picture, the cover of "Sharing our current approach to aligning Claude", supplied by the user (grafting cuts, a trained pear tree and
