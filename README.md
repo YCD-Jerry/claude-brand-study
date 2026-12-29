@@ -16,7 +16,7 @@ Why Anthropic/Claude's films and visual identity feel warm and human, and how to
 - `plates/mathematics/` - mathematics, two plates: `halves` (endlessly many pieces, exactly one page) and `primes` (the rule is regular, what it leaves is not)
 - `plates/greatness/` - greatness, two plates: `island` (not how large it is, but how far the sky moves because of it) and `days` (one stroke is nothing much, ten years of them are a circle)
 - `plates/green/` - green, two plates: `given-back` (green is what the leaf does not keep) and `from-afar` (only blue and yellow ink; from afar there is green)
-- `plates/moon/` - why choose to go to the moon, two plates: `one-direction` (a far aim gives everything here one direction) and `looking-back` (they went to see the moon and saw the earth)
+- `plates/moon/` - why choose to go to the moon, two plates: `one-direction` (a far aim gives everything here one direction) and `looking-back` (from here the moon is a small disc, from there we are)
 - `plates/pace-the-frontier/` - three illustrations for Dario Amodei's essay [We Must Pace the Frontier](https://darioamodei.com/post/we-must-pace-the-frontier): dividers at the edge of a map, a marked bee, two clocks on one beam
 - `plates/making-shelter-line/` - three illustrations about how the rhythm game [Shelter line](https://github.com/YCD-Jerry/shelter-line) was made: the taps on a pinned barrel, one carp by seven hands, 21 rounds as a nautilus. One blue line runs through all three
 - `skill/human-warmth/` - the Claude skill (install to `~/.claude/skills/human-warmth`); `skill/motion-lab-SKILL.md` shows how motion-lab loads it

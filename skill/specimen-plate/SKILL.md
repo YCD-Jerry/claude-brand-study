@@ -35,6 +35,7 @@ plant, a specimen, a print, or on request.
 | sets two or three aspects side by side | a thing and its diagram, tool and use | two, three, one and two | |
 | runs one line or thing through all | a standard, a chain, transfer | strips, four, six | `through` |
 | repeats one picture, each time altered | versions, languages, points of view | three, strips, six | `../../plates/fate` (`horizon`) |
+| lets two things change places | an exchange, a view from the other side | two | `../../plates/moon` (`looking_back`) |
 | puts a picture in a picture | context, focus, a record of something | one or two with `inset` | |
 
 Counted in 109 covers of April to December 2026: one field 27, two 46, three 23, four and more 13. **Two halves are common, not the rule**, and
@@ -89,6 +90,8 @@ through` and the plate in `plates/dark-matter`) and sixteen engraved plates. Loo
 - [ ] The sentence of step 2 can be read off the picture with the title covered, or at least with the title read once.
 - [ ] It is a relation. If someone would name the picture after a thing ("the pear"), start again.
 - [ ] The cut follows from the thought, and is not simply left and right again.
+- [ ] The fields need each other: cover one, and the other loses its sense. Two pictures side by side are not yet a relation.
+- [ ] No field is a scene with a horizon or a depth that contradicts the seam. Look at the ground straight from above.
 - [ ] Two or three elements; as a thumbnail still clear.
 - [ ] One hue, paper, near-black, at most one greyed accent. Nothing glows.
 - [ ] The marks of a set are identical; the material is not cleaned up.
