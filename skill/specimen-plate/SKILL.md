@@ -45,6 +45,10 @@ Python 3.9+, `numpy`, `Pillow`. No image model, no network.
 
 ## Workflow
 
+**Every topic gets three plates**, unless the user names another number. Not one idea in three colours: three sentences, each with its own subject,
+its own cut (say thirds, above and below, uneven strips) and its own colours, so that each could stand alone. One small thing may run through all
+three, such as the red of the exact mark. Steps 1 to 6 hold for each of them. Example: `plates/evolution` in the repository.
+
 1. **Which road?** Try them in this order and write one sentence for each that fits: what in nature does the same; can the topic be a sign laid
    out in specimens; what would somebody have left behind. The measured figure only for the human being itself. `topics.md` has a bank for each.
    If the user has a real trace (their own numbers, handwriting, a tool they wore down), it beats anything invented: ask once.
@@ -54,13 +58,12 @@ Python 3.9+, `numpy`, `Pillow`. No image model, no network.
 4. **The thousand-year test.** Cover the title. Would a stranger in another century stop, look closer, and feel that somebody had been there?
    If the plate is only clever, or only pretty, go back to 1.
 5. **Write the plan** as the docstring of the script: the sentence; the sheets; which mark repeats and which one breaks
-   the row; papers and accent; the traces. If the user is there and the topic is open, offer two or three sentences
-   to choose from; otherwise take the strongest and say so.
+   the row; papers and accent; the traces. Write more sentences than you need and draw the three strongest; do not stop to ask which.
 6. **Block in** the big shapes with `q=.35`, render, look at it at thumbnail size. Then draw, and run the **proof loop at
    least three times**: render, open the PNG, crop the place that matters most and one more at full size, go through
    the checklist, repair the two worst faults. In a hurry, start from the nearest example or recipe. Never skip the loop.
-7. **Deliver** the PNG (2000 x 1125 unless asked) and the script. Say in one line what it shows. Do not present it as a
-   real antique print.
+7. **Deliver** three PNGs (2000 x 1125 unless asked) and their scripts. Say in one line each what they show. Do not present them as
+   real antique prints.
 
 ## Composition
 
@@ -120,6 +123,7 @@ radius of a machine mark. A plate of silhouettes takes 3 to 5 seconds, one with 
 
 ## Checklist
 
+- [ ] There are three plates, and side by side they differ in thought, cut and colour.
 - [ ] Nobody is in the picture, unless it is the measured figure. Somebody has been: two or three traces, each with a cause.
 - [ ] The reason for this plant or this thing can be said in one sentence. It is not decoration.
 - [ ] The place where things touch is right at full size: weight rests, thread passes through, leaves grow from the stalk.
