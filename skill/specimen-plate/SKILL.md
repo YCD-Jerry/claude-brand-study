@@ -1,6 +1,6 @@
 ---
 name: specimen-plate
-description: Turn any topic into a collage plate in the style of old scientific engravings, as on Anthropic's research pages. Use for 复古科学手绘, 老科学插图, 版画风, 博物学插图, vintage engraving covers.
+description: Turn any topic into three collage plates in the style of old scientific engravings, as on Anthropic's research pages. Use for 复古科学手绘, 老科学插图, 版画风, 博物学插图, vintage engraving covers.
 ---
 
 # specimen-plate
